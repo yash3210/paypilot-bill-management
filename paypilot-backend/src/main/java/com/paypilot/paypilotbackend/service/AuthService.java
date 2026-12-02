@@ -31,6 +31,12 @@ public class AuthService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phoneNumber(request.getPhoneNumber())
+                .dob(request.getDob())
+                .preferredNotification(
+                        request.getPreferredNotification() != null && !request.getPreferredNotification().isBlank()
+                                ? request.getPreferredNotification()
+                                : "EMAIL"
+                )
                 .role("ROLE_USER")
                 .build();
 

@@ -1,18 +1,18 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { BillService } from '../../../core/services/bill.service';
+import { ImageCaptchaComponent } from '../../../shared/components/image-captcha.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ImageCaptchaComponent],
   template: `
     <div class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8">
-        <!-- Brand Header -->
         <div class="text-center mb-6">
           <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-black text-2xl shadow-lg shadow-indigo-500/30 mb-3">
             P
@@ -21,7 +21,6 @@ import { BillService } from '../../../core/services/bill.service';
           <p class="text-xs text-slate-500 mt-1">Secure Bill Management & Payment Gateway</p>
         </div>
 
-        <!-- Alerts -->
         @if (errorMsg()) {
           <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
             <span>⚠️</span> <span>{{ errorMsg() }}</span>
@@ -33,7 +32,6 @@ import { BillService } from '../../../core/services/bill.service';
           </div>
         }
 
-        <!-- STEP 1: USER ID & PASSWORD LOGIN -->
         @if (step() === 'LOGIN') {
           <form (ngSubmit)="submitCredentials()" class="space-y-4">
             <div>
@@ -64,35 +62,21 @@ import { BillService } from '../../../core/services/bill.service';
           </form>
         }
 
-        <!-- STEP 2: SCREEN VERIFICATION (CAPTCHA) AFTER CREDENTIALS -->
         @if (step() === 'CAPTCHA') {
           <div class="space-y-4">
-            <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 text-center">
-              <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Step 2: Screen Verification</p>
-              <div class="flex items-center justify-center gap-3">
-                <div class="px-5 py-2.5 bg-slate-900 text-amber-300 font-mono text-xl font-black tracking-[0.35em] rounded-xl select-none line-through decoration-indigo-400">
-                  {{ captchaCode() }}
-                </div>
-                <button type="button" (click)="generateCaptcha()" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold" title="Refresh Captcha">
-                  ↻
-                </button>
-              </div>
-            </div>
+            <p class="text-center text-xs font-bold uppercase tracking-wider text-indigo-600">
+              Step 2: Image Security Verification
+            </p>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter Security Code</label>
-              <input type="text" [(ngModel)]="captchaInput" (keyup.enter)="verifyCaptcha()" placeholder="Type the characters shown above"
-                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono uppercase tracking-widest" />
-            </div>
+            <app-image-captcha (verifiedChange)="onCaptchaVerified($event)" />
 
-            <button type="button" (click)="verifyCaptcha()"
-              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
-              Verify Screen Security
+            <button type="button" (click)="proceedAfterCaptcha()" [disabled]="!captchaVerified()"
+              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+              Continue to OTP Verification
             </button>
           </div>
         }
 
-        <!-- STEP 3: OTP VERIFICATION -->
         @if (step() === 'OTP') {
           <div class="space-y-4">
             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
@@ -113,7 +97,6 @@ import { BillService } from '../../../core/services/bill.service';
           </div>
         }
 
-        <!-- FORGOT / CHANGE PASSWORD FLOW -->
         @if (step() === 'FORGOT') {
           <div class="space-y-4">
             <p class="text-xs font-bold text-slate-700">Reset Account Password</p>
@@ -141,14 +124,13 @@ import { BillService } from '../../../core/services/bill.service';
     </div>
   `
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
   private authService = inject(AuthService);
   private billService = inject(BillService);
   private router = inject(Router);
 
   step = signal<'LOGIN' | 'CAPTCHA' | 'OTP' | 'FORGOT'>('LOGIN');
-  captchaCode = signal('');
-  captchaInput = '';
+  captchaVerified = signal(false);
 
   email = '';
   password = '';
@@ -164,18 +146,6 @@ export class LoginComponent implements OnInit {
   errorMsg = signal('');
   successMsg = signal('');
 
-  ngOnInit() {
-    this.generateCaptcha();
-  }
-
-  generateCaptcha() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let res = '';
-    for (let i = 0; i < 6; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
-    this.captchaCode.set(res);
-    this.captchaInput = '';
-  }
-
   submitCredentials() {
     this.errorMsg.set('');
     this.loading.set(true);
@@ -184,7 +154,7 @@ export class LoginComponent implements OnInit {
         this.loading.set(false);
         this.pendingToken = res.token;
         localStorage.removeItem('token');
-        this.generateCaptcha();
+        this.captchaVerified.set(false);
         this.step.set('CAPTCHA');
       },
       error: () => {
@@ -194,22 +164,26 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  verifyCaptcha() {
-    if (this.captchaInput.trim().toUpperCase() === this.captchaCode()) {
+  onCaptchaVerified(valid: boolean) {
+    this.captchaVerified.set(valid);
+    if (valid) {
       this.errorMsg.set('');
-      this.successMsg.set('Screen Verification Successful !!');
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      this.generatedOtp.set(otp);
-      this.otpInput = otp;
-      setTimeout(() => {
-        this.successMsg.set('');
-        this.step.set('OTP');
-      }, 600);
+      this.successMsg.set('Image Verification Successful !!');
     } else {
       this.successMsg.set('');
-      this.errorMsg.set('Screen Verification Unsuccessful!! Try Again');
-      this.generateCaptcha();
     }
+  }
+
+  proceedAfterCaptcha() {
+    if (!this.captchaVerified()) {
+      this.errorMsg.set('Please complete the image verification first.');
+      return;
+    }
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    this.generatedOtp.set(otp);
+    this.otpInput = otp;
+    this.successMsg.set('');
+    this.step.set('OTP');
   }
 
   verifyOtp() {
