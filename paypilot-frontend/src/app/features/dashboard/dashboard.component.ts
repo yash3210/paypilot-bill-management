@@ -45,12 +45,22 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
           <!-- Right Actions: Notifications & Profile -->
           <div class="flex items-center gap-3 relative">
             <!-- Notifications Bell -->
-            <button (click)="showNotifications.set(!showNotifications()); showProfileModal.set(false)"
-              class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition">
-              <span class="text-base">🔔</span>
+            <button
+              type="button"
+              (click)="showNotifications.set(!showNotifications()); showProfileModal.set(false)"
+              aria-label="Notifications"
+              class="group relative p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/90 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-600 shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              <svg class="w-5 h-5 transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+              </svg>
               @if (alertBills().length > 0) {
-                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
-                  {{ alertBills().length }}
+                <span class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 px-1 items-center justify-center">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                  <span class="relative inline-flex items-center justify-center rounded-full h-5 min-w-5 px-1 bg-rose-600 text-white text-[10px] font-extrabold shadow-sm ring-2 ring-white dark:ring-slate-900">
+                    {{ alertBills().length }}
+                  </span>
                 </span>
               }
             </button>
@@ -84,15 +94,30 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
             }
 
             <!-- Profile Button -->
-            <button (click)="openProfile()"
-              class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-xs font-bold text-slate-700 hover:text-indigo-700 transition">
-              <span>👤</span>
+            <button
+              type="button"
+              (click)="openProfile()"
+              class="group h-10 inline-flex items-center gap-2 px-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/90 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-600 shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+              </svg>
               <span class="hidden sm:inline">Profile</span>
             </button>
 
-            <button (click)="logout()"
-              class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
-              Logout
+            <!-- Logout Button -->
+            <button
+              type="button"
+              (click)="logout()"
+              class="group h-10 inline-flex items-center gap-2 px-3.5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/35 hover:bg-rose-600 dark:hover:bg-rose-600 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-white dark:hover:text-white hover:border-rose-600 dark:hover:border-rose-600 shadow-sm transition-all duration-200 cursor-pointer"
+            >
+              <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Logout</span>
             </button>
           </div>
         </div>
@@ -140,46 +165,74 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
             <!-- Module 1: Schedule Payment -->
             <div (click)="activeHub.set('SCHEDULE')"
-              class="cursor-pointer bg-white hover:border-indigo-500 border-2 border-slate-200/80 rounded-3xl p-7 shadow-sm hover:shadow-xl transition group">
-              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 text-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition">
-                🗓️
+              class="cursor-pointer bg-white dark:bg-slate-900/80 hover:border-amber-500/70 dark:hover:border-amber-500/60 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-7 shadow-sm hover:shadow-xl transition-all duration-300 group">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 dark:border-amber-400/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-amber-500/20 transition-all duration-300">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <path d="m9 16 2 2 4-4"></path>
+                </svg>
               </div>
-              <h2 class="text-lg font-extrabold text-slate-900">Schedule Payment</h2>
-              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Schedule Payment</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                 Automate future bill payments with bank account auto-fill, recurring cycles, and one-click modify or cancel controls.
               </p>
-              <span class="inline-block mt-5 text-xs font-bold text-indigo-600 group-hover:translate-x-1 transition">
-                Open Scheduler →
+              <span class="inline-flex items-center gap-1.5 mt-5 text-xs font-bold text-amber-600 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+                <span>Open Scheduler</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
               </span>
             </div>
 
             <!-- Module 2: Manage Bills -->
             <div (click)="activeHub.set('MANAGE')"
-              class="cursor-pointer bg-white hover:border-indigo-500 border-2 border-slate-200/80 rounded-3xl p-7 shadow-sm hover:shadow-xl transition group">
-              <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 text-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition">
-                🧾
+              class="cursor-pointer bg-white dark:bg-slate-900/80 hover:border-indigo-500/70 dark:hover:border-indigo-500/60 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-7 shadow-sm hover:shadow-xl transition-all duration-300 group">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 dark:border-indigo-400/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-indigo-500/20 transition-all duration-300">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+                  <path d="M8 7h8"></path>
+                  <path d="M8 11h8"></path>
+                  <path d="M8 15h5"></path>
+                </svg>
               </div>
-              <h2 class="text-lg font-extrabold text-slate-900">Manage Bills</h2>
-              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Manage Bills</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                 Add new bills, inspect Bills Overview, filter upcoming/overdue bills, snooze due dates, configure reminders, or make partial payments.
               </p>
-              <span class="inline-block mt-5 text-xs font-bold text-indigo-600 group-hover:translate-x-1 transition">
-                Manage Bills →
+              <span class="inline-flex items-center gap-1.5 mt-5 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
+                <span>Manage Bills</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
               </span>
             </div>
 
             <!-- Module 3: Track Payments -->
             <div (click)="activeHub.set('TRACK')"
-              class="cursor-pointer bg-white hover:border-indigo-500 border-2 border-slate-200/80 rounded-3xl p-7 shadow-sm hover:shadow-xl transition group">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition">
-                📊
+              class="cursor-pointer bg-white dark:bg-slate-900/80 hover:border-emerald-500/70 dark:hover:border-emerald-500/60 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-7 shadow-sm hover:shadow-xl transition-all duration-300 group">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 dark:border-emerald-400/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-emerald-500/20 transition-all duration-300">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                  <path d="M3 20h18"></path>
+                </svg>
               </div>
-              <h2 class="text-lg font-extrabold text-slate-900">Track Payments</h2>
-              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Track Payments</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
                 Visualize color-coded Payment Progress bars (Pending, Partial, Paid), Payment Overview by date range, and full Payment History.
               </p>
-              <span class="inline-block mt-5 text-xs font-bold text-indigo-600 group-hover:translate-x-1 transition">
-                Track Payments →
+              <span class="inline-flex items-center gap-1.5 mt-5 text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
+                <span>Track Payments</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
               </span>
             </div>
           </div>
