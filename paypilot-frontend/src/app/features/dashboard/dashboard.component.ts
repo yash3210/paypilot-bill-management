@@ -11,35 +11,35 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-300">
       <!-- TOP BRD NAVBAR (PayPilot Logo -> Home, Notifications Bell, Profile, Logout) -->
-      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-3.5">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 pl-6 pr-36 py-3.5 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <!-- Clicking PayPilot Logo navigates directly to Home Hub (BRD Note) -->
-          <button (click)="activeHub.set('HOME')" class="flex items-center gap-3 text-left group">
-            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-600/20 group-hover:scale-105 transition">
+          <button type="button" (click)="activeHub.set('HOME')" class="flex items-center gap-3 text-left group cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-black text-xl flex items-center justify-center shadow-md shadow-indigo-600/25 group-hover:scale-105 transition">
               P
             </div>
             <div>
-              <span class="text-xl font-extrabold tracking-tight text-indigo-700">PayPilot</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">BFSI Bill & Payment Hub</span>
+              <span class="text-xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400">PayPilot</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">BFSI Bill &amp; Payment Hub</span>
             </div>
           </button>
 
           <!-- Hub Quick Switcher -->
-          <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            <button (click)="activeHub.set('HOME')"
-              [class]="activeHub() === 'HOME' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Home Hub</button>
-            <button (click)="activeHub.set('MANAGE')"
-              [class]="activeHub() === 'MANAGE' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Manage Bills</button>
-            <button (click)="activeHub.set('SCHEDULE')"
-              [class]="activeHub() === 'SCHEDULE' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Schedule Payment</button>
-            <button (click)="activeHub.set('TRACK')"
-              [class]="activeHub() === 'TRACK' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">Track Payments</button>
+          <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 p-1 rounded-xl">
+            <button type="button" (click)="activeHub.set('HOME')"
+              [class]="activeHub() === 'HOME' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Home Hub</button>
+            <button type="button" (click)="activeHub.set('MANAGE')"
+              [class]="activeHub() === 'MANAGE' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Manage Bills</button>
+            <button type="button" (click)="activeHub.set('SCHEDULE')"
+              [class]="activeHub() === 'SCHEDULE' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Schedule Payment</button>
+            <button type="button" (click)="activeHub.set('TRACK')"
+              [class]="activeHub() === 'TRACK' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Track Payments</button>
           </nav>
 
           <!-- Right Actions: Notifications & Profile -->
@@ -126,9 +126,20 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
       <!-- Toast Feedback Banner -->
       @if (toastMsg()) {
         <div class="max-w-7xl mx-auto px-6 pt-4">
-          <div class="p-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-lg flex justify-between items-center">
-            <span>✅ {{ toastMsg() }}</span>
-            <button (click)="toastMsg.set('')" class="opacity-80 hover:opacity-100">✕</button>
+          <div class="p-3.5 rounded-2xl bg-emerald-600/95 dark:bg-emerald-500/20 border border-emerald-500/40 text-white dark:text-emerald-300 text-xs font-bold shadow-lg flex justify-between items-center backdrop-blur-md">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span>{{ toastMsg() }}</span>
+            </span>
+            <button type="button" (click)="toastMsg.set('')" class="p-1 rounded-lg opacity-80 hover:opacity-100 cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
         </div>
       }
@@ -136,25 +147,61 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
       <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
         <!-- KPI SUMMARY STRIP -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase">Total Upcoming Due</p>
-            <p class="text-2xl font-black text-slate-900 mt-1">₹{{ totalDue() | number:'1.2-2' }}</p>
-            <p class="text-[11px] text-indigo-600 font-semibold mt-1">{{ pendingCount() }} active bills</p>
+          <div class="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Upcoming Due</p>
+              <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </span>
+            </div>
+            <p class="text-2xl font-black text-slate-900 dark:text-white mt-2">₹{{ totalDue() | number:'1.2-2' }}</p>
+            <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-1">{{ pendingCount() }} active bills</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase">Overdue Alerts</p>
-            <p class="text-2xl font-black text-rose-600 mt-1">{{ overdueCount() }}</p>
-            <p class="text-[11px] text-slate-500 mt-1">Requires immediate action</p>
+
+          <div class="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Overdue Alerts</p>
+              <span class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </span>
+            </div>
+            <p class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-2">{{ overdueCount() }}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Requires immediate action</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase">Scheduled Payments</p>
-            <p class="text-2xl font-black text-amber-600 mt-1">{{ activeSchedulesCount() }}</p>
-            <p class="text-[11px] text-slate-500 mt-1">Auto-scheduled instructions</p>
+
+          <div class="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Scheduled Payments</p>
+              <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </span>
+            </div>
+            <p class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-2">{{ activeSchedulesCount() }}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Auto-scheduled instructions</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase">Total Paid Volume</p>
-            <p class="text-2xl font-black text-emerald-600 mt-1">₹{{ totalPaid() | number:'1.2-2' }}</p>
-            <p class="text-[11px] text-slate-500 mt-1">{{ payments().length }} verified receipts</p>
+
+          <div class="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Paid Volume</p>
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20"></path>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </span>
+            </div>
+            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">₹{{ totalPaid() | number:'1.2-2' }}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{{ payments().length }} verified receipts</p>
           </div>
         </div>
 
@@ -823,39 +870,55 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
       <!-- MODAL 3: USER PROFILE & BANKING DETAILS (Slide 42)        -->
       <!-- ========================================================= -->
       @if (showProfileModal()) {
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 class="text-base font-extrabold text-slate-900">BFSI User Profile & Bank KYC</h3>
-              <button (click)="showProfileModal.set(false)" class="text-slate-400 hover:text-slate-700">✕</button>
+        <div (click)="showProfileModal.set(false)" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M20 21a8 8 0 0 0-16 0"></path>
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">BFSI User Profile &amp; Bank KYC</h3>
+                  <p class="text-[11px] text-slate-400">Manage linked banking &amp; tax credentials</p>
+                </div>
+              </div>
+              <button type="button" (click)="showProfileModal.set(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
             </div>
             <div class="space-y-3 text-xs">
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Email ID</label>
-                <input type="text" [value]="profile().email" disabled class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500" />
+                <label class="block font-bold text-slate-600 dark:text-slate-400 mb-1">Email ID</label>
+                <input type="text" [value]="profile().email || 'user@paypilot.in'" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400" />
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">PAN Details</label>
-                <input type="text" [(ngModel)]="profile().panDetails" placeholder="ABCDE1234F" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 uppercase" />
+                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">PAN Details</label>
+                <input type="text" [(ngModel)]="profile().panDetails" placeholder="ABCDE1234F" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white uppercase focus:outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Bank Account Number</label>
-                <input type="text" [(ngModel)]="profile().bankAccountNumber" placeholder="501002348912" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+                <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Bank Account Number</label>
+                <input type="text" [(ngModel)]="profile().bankAccountNumber" placeholder="501002348912" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">IFSC Code</label>
-                  <input type="text" [(ngModel)]="profile().ifscCode" placeholder="HDFC0001234" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 uppercase" />
+                  <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">IFSC Code</label>
+                  <input type="text" [(ngModel)]="profile().ifscCode" placeholder="HDFC0001234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white uppercase focus:outline-none focus:border-indigo-500" />
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-700 mb-1">Banking Partner</label>
-                  <input type="text" [(ngModel)]="profile().bankingPartner" placeholder="HDFC Bank" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+                  <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Banking Partner</label>
+                  <input type="text" [(ngModel)]="profile().bankingPartner" placeholder="HDFC Bank" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500" />
                 </div>
               </div>
             </div>
-            <div class="flex gap-2 pt-2">
-              <button (click)="showProfileModal.set(false)" class="w-1/3 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Close</button>
-              <button (click)="saveProfile()" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save KYC Details</button>
+            <div class="flex gap-2.5 pt-2">
+              <button type="button" (click)="showProfileModal.set(false)" class="w-1/3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer">Close</button>
+              <button type="button" (click)="saveProfile()" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20 transition cursor-pointer">Save KYC Details</button>
             </div>
           </div>
         </div>
@@ -1095,9 +1158,15 @@ export class DashboardComponent implements OnInit {
 
   openProfile() {
     this.showNotifications.set(false);
-    this.billService.getProfile().subscribe(p => {
-      this.profile.set(p);
-      this.showProfileModal.set(true);
+    this.showProfileModal.set(true);
+    this.billService.getProfile().subscribe({
+      next: (p) => this.profile.set(p),
+      error: () => {
+        const storedEmail = localStorage.getItem('userEmail') || localStorage.getItem('email') || '';
+        if (storedEmail && !this.profile().email) {
+          this.profile.update(curr => ({ ...curr, email: storedEmail }));
+        }
+      }
     });
   }
 
