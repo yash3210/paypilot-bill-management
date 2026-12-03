@@ -165,14 +165,49 @@ export class DashboardComponent implements OnInit {
   }
 
   submitNewBill() {
-    this.billService.createBill(this.newBill).subscribe(() => {
-      this.notify('Bill successfully added!!');
-      this.newBill = {
-        billerName: '', category: 'HOUSE_RENT', billDate: '', dueDate: '',
-        amount: null, reminderFrequency: '3 Days Before', recurring: false, notes: ''
-      };
-      this.manageSubTab.set('OVERVIEW');
-      this.loadAllData();
+    if (!this.newBill.billerName?.trim() || !this.newBill.dueDate || !this.newBill.amount || Number(this.newBill.amount) <= 0) {
+      this.notify('Please enter Biller Name, Due Date, and a valid Amount.');
+      return;
+    }
+
+    const payload: any = {
+      billerName: this.newBill.billerName.trim(),
+      category: this.newBill.category || 'UTILITIES',
+      dueDate: this.newBill.dueDate,
+      amount: Number(this.newBill.amount),
+      reminderFrequency: this.newBill.reminderFrequency || '3 Days Before',
+      recurring: !!this.newBill.recurring,
+      paymentFrequency: this.newBill.paymentFrequency || 'MONTHLY'
+    };
+    if (this.newBill.billDate && this.newBill.billDate.trim()) {
+      payload.billDate = this.newBill.billDate.trim();
+    }
+    if (this.newBill.notes && this.newBill.notes.trim()) {
+      payload.notes = this.newBill.notes.trim();
+    }
+
+    this.billService.createBill(payload).subscribe({
+      next: () => {
+        this.newBill = {
+          billerName: '',
+          category: 'UTILITIES',
+          billDate: '',
+          dueDate: '',
+          amount: 0,
+          reminderFrequency: '3 Days Before',
+          recurring: false,
+          paymentFrequency: 'MONTHLY',
+          notes: ''
+        };
+        this.notify('Bill successfully added!!');
+        this.manageSubTab.set('OVERVIEW');
+        this.loadAllData();
+      },
+      error: (err) => {
+        console.error('Add bill error:', err);
+        const detail = err?.error?.message || err?.error?.error || err?.message || 'Unknown error';
+        this.notify(`Add bill failed (HTTP ${err?.status || 0}): ${detail}`);
+      }
     });
   }
 
@@ -185,14 +220,19 @@ export class DashboardComponent implements OnInit {
   submitPayment() {
     const bill = this.selectedPayBill();
     if (!bill) return;
-    this.paymentService.payBill({
+    this.billService.payBill({
       billId: bill.id,
       amount: this.payAmountInput,
-      paymentMethod: this.payMethodInput as any
-    }).subscribe(receipt => {
-      this.selectedPayBill.set(null);
-      this.notify(`Payment of ₹${receipt.amount} successful! Ref: ${receipt.transactionRef}`);
-      this.loadAllData();
+      paymentMethod: this.payMethodInput
+    }).subscribe({
+      next: (receipt) => {
+        this.selectedPayBill.set(null);
+        this.notify(`Payment of ₹${receipt.amount} successful! Ref: ${receipt.transactionRef}`);
+        this.loadAllData();
+      },
+      error: (err) => {
+        this.notify(err?.error?.message || 'Payment failed. Please try again.');
+      }
     });
   }
 

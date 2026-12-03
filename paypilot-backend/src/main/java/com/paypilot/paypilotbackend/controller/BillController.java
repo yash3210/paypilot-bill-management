@@ -48,19 +48,27 @@ public class BillController {
     }
 
     @PostMapping
-    public Bill createBill(@RequestBody Map<String, Object> req, Authentication auth) {
+    public ResponseEntity<?> createBill(@RequestBody Map<String, Object> req, Authentication auth) {
+        try {
+        if (req.get("billerName") == null || req.get("billerName").toString().isBlank()
+                || req.get("dueDate") == null || req.get("dueDate").toString().isBlank()
+                || req.get("amount") == null || req.get("amount").toString().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Biller name, due date, and amount are required"));
+        }
         User user = getCurrentUser(auth);
         Bill bill = new Bill();
         bill.setUser(user);
-        bill.setBillerName(req.get("billerName").toString());
-        String catStr = req.getOrDefault("category", "OTHER").toString().toUpperCase().replace(" ", "_");
+        bill.setBillerName(req.get("billerName").toString().trim());
+        Object catObj = req.get("category");
+        String catStr = (catObj != null ? catObj.toString() : "OTHER").toUpperCase().replace(" ", "_");
         try {
             bill.setCategory(BillCategory.valueOf(catStr));
         } catch (Exception e) {
             bill.setCategory(BillCategory.OTHER);
         }
-        if (req.get("billDate") != null && !req.get("billDate").toString().isBlank()) {
-            bill.setBillDate(LocalDate.parse(req.get("billDate").toString()));
+        Object billDateObj = req.get("billDate");
+        if (billDateObj != null && !billDateObj.toString().isBlank()) {
+            bill.setBillDate(LocalDate.parse(billDateObj.toString()));
         } else {
             bill.setBillDate(LocalDate.now());
         }
@@ -68,12 +76,18 @@ public class BillController {
         BigDecimal amt = new BigDecimal(req.get("amount").toString());
         bill.setAmount(amt);
         bill.setAmountDue(amt);
-        bill.setReminderFrequency(req.getOrDefault("reminderFrequency", "3 Days Before").toString());
-        bill.setRecurring(Boolean.parseBoolean(req.getOrDefault("recurring", false).toString()));
-        bill.setPaymentFrequency(req.getOrDefault("paymentFrequency", "MONTHLY").toString());
-        bill.setNotes(req.getOrDefault("notes", "").toString());
+        bill.setReminderFrequency(req.get("reminderFrequency") != null ? req.get("reminderFrequency").toString() : "3 Days Before");
+        bill.setRecurring(req.get("recurring") != null && Boolean.parseBoolean(req.get("recurring").toString()));
+        bill.setPaymentFrequency(req.get("paymentFrequency") != null ? req.get("paymentFrequency").toString() : "MONTHLY");
+        bill.setNotes(req.get("notes") != null ? req.get("notes").toString() : "");
         bill.setStatus(BillStatus.PENDING);
-        return billRepository.save(bill);
+        return ResponseEntity.ok(billRepository.save(bill));
+        } catch (Throwable t) {
+            t.printStackTrace();
+            Throwable root = t;
+            while (root.getCause() != null) root = root.getCause();
+            return ResponseEntity.status(500).body(Map.of("message", root.getClass().getSimpleName() + ": " + String.valueOf(root.getMessage())));
+        }
     }
 
     @PutMapping("/{id}")

@@ -1,3 +1,5 @@
+export type BillCategory = string;
+
 export interface Bill {
   id: number;
   billerName: string;
