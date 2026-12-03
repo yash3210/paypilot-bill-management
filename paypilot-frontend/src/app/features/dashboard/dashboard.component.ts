@@ -3,8 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BillService } from '../../core/services/bill.service';
+import { PaymentService } from '../../core/services/payment.service';
+import { ScheduledPaymentService } from '../../core/services/scheduled-payment.service';
+import { ReminderService } from '../../core/services/reminder.service';
+import { ProfileService } from '../../core/services/profile.service';
+import { ReceiptExportService } from '../../core/services/receipt-export.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '../../core/models/bill.model';
+import { Bill, Payment } from '../../core/models/bill.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,6 +19,11 @@ import { Bill, Payment, ScheduledPayment, ReminderSetting, UserProfile } from '.
 })
 export class DashboardComponent implements OnInit {
   private billService = inject(BillService);
+  private paymentService = inject(PaymentService);
+  private scheduleService = inject(ScheduledPaymentService);
+  private reminderService = inject(ReminderService);
+  private profileService = inject(ProfileService);
+  private receiptExport = inject(ReceiptExportService);
   private authService = inject(AuthService);
   private router = inject(Router);
 
@@ -23,9 +33,9 @@ export class DashboardComponent implements OnInit {
 
   bills = signal<Bill[]>([]);
   payments = signal<Payment[]>([]);
-  schedules = signal<ScheduledPayment[]>([]);
-  reminders = signal<ReminderSetting[]>([]);
-  profile = signal<UserProfile>({ id: 0, email: '' });
+  schedules = this.scheduleService.schedules;
+  reminders = this.reminderService.reminders;
+  profile = this.profileService.profile;
 
   showNotifications = signal(false);
   showProfileModal = signal(false);
@@ -79,7 +89,7 @@ export class DashboardComponent implements OnInit {
   );
   pendingCount = computed(() => this.bills().filter(b => b.status !== 'PAID').length);
   overdueCount = computed(() => this.bills().filter(b => b.status === 'OVERDUE').length);
-  activeSchedulesCount = computed(() => this.schedules().filter(s => s.status === 'SCHEDULED').length);
+  activeSchedulesCount = this.scheduleService.activeCount;
   totalPaid = computed(() => this.payments().reduce((sum, p) => sum + Number(p.amount || 0), 0));
   alertBills = computed(() => this.bills().filter(b => b.status !== 'PAID'));
   unpaidBills = computed(() => this.bills().filter(b => b.status !== 'PAID'));
@@ -110,6 +120,17 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.loadAllData();
+    this.profileService.loadProfile().subscribe({
+      next: (p) => {
+        if (p.bankAccountNumber) {
+          this.scheduleForm.payerAccountNumber = p.bankAccountNumber;
+        }
+        if (p.bankingPartner && p.ifscCode) {
+          this.scheduleForm.payeeBankDetails = `${p.bankingPartner} • IFSC ${p.ifscCode}`;
+        }
+      },
+      error: () => {}
+    });
   }
 
   loadAllData() {
@@ -120,8 +141,8 @@ export class DashboardComponent implements OnInit {
       }
     });
     this.billService.getPayments().subscribe(data => this.payments.set(data));
-    this.billService.getSchedules().subscribe(data => this.schedules.set(data));
-    this.billService.getReminders().subscribe(data => this.reminders.set(data));
+    this.scheduleService.loadSchedules().subscribe();
+    this.reminderService.loadReminders().subscribe();
   }
 
   notify(msg: string) {
@@ -130,16 +151,16 @@ export class DashboardComponent implements OnInit {
   }
 
   statusBadge(status: string): string {
-    if (status === 'PAID') return 'bg-emerald-100 text-emerald-700';
-    if (status === 'PARTIALLY_PAID') return 'bg-blue-100 text-blue-700';
-    if (status === 'OVERDUE') return 'bg-rose-100 text-rose-700';
-    return 'bg-amber-100 text-amber-800';
+    if (status === 'PAID') return 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+    if (status === 'PARTIALLY_PAID') return 'bg-blue-500/20 text-blue-700 dark:text-blue-300';
+    if (status === 'OVERDUE') return 'bg-rose-500/20 text-rose-700 dark:text-rose-300';
+    return 'bg-amber-500/20 text-amber-700 dark:text-amber-300';
   }
 
   progressPercent(b: Bill): number {
     if (b.status === 'PAID' || !b.amount) return 100;
     const paid = Number(b.amount) - Number(b.amountDue || 0);
-    if (paid <= 0) return 18; // Minimum visible red bar for pending
+    if (paid <= 0) return 18;
     return Math.min(100, Math.round((paid / Number(b.amount)) * 100));
   }
 
@@ -164,10 +185,10 @@ export class DashboardComponent implements OnInit {
   submitPayment() {
     const bill = this.selectedPayBill();
     if (!bill) return;
-    this.billService.payBill({
+    this.paymentService.payBill({
       billId: bill.id,
       amount: this.payAmountInput,
-      paymentMethod: this.payMethodInput
+      paymentMethod: this.payMethodInput as any
     }).subscribe(receipt => {
       this.selectedPayBill.set(null);
       this.notify(`Payment of ₹${receipt.amount} successful! Ref: ${receipt.transactionRef}`);
@@ -205,7 +226,7 @@ export class DashboardComponent implements OnInit {
   }
 
   submitReminderSetting() {
-    this.billService.saveReminder(this.reminderForm).subscribe(() => {
+    this.reminderService.saveReminder(this.reminderForm).subscribe(() => {
       this.notify('Reminder settings updated!!');
       this.loadAllData();
     });
@@ -222,31 +243,49 @@ export class DashboardComponent implements OnInit {
 
   submitSchedulePayment() {
     if (!this.scheduleForm.billId || !this.scheduleForm.scheduledDate) return;
-    this.billService.createSchedule(this.scheduleForm).subscribe(() => {
+    this.scheduleService.createSchedule(this.scheduleForm).subscribe(() => {
       this.notify(`${this.scheduleForm.payeeName} Scheduled for payment!!`);
       this.loadAllData();
     });
   }
 
   handleModifySchedule(id: number, newDate: string) {
-    this.billService.modifySchedule(id, { scheduledDate: newDate }).subscribe(() => {
+    this.scheduleService.modifySchedule(id, { scheduledDate: newDate }).subscribe(() => {
       this.notify('Schedule Payment Date Changed!!');
+    });
+  }
+
+  handleRunDueSchedules() {
+    this.scheduleService.runDueSchedules().subscribe(res => {
+      const count = res?.executedCount ?? 0;
+      this.notify(count > 0 ? `${count} due scheduled payment(s) executed!` : 'No due scheduled payments found for today.');
       this.loadAllData();
     });
   }
 
   handleCancelSchedule(id: number) {
-    this.billService.cancelSchedule(id).subscribe(() => {
+    this.scheduleService.cancelSchedule(id).subscribe(() => {
       this.notify('Scheduled Payment Cancelled!!');
-      this.loadAllData();
     });
+  }
+
+  exportStatementCsv() {
+    if (this.payments().length === 0) {
+      this.notify('No transactions available to export.');
+      return;
+    }
+    this.receiptExport.exportPaymentsCsv(this.payments());
+    this.notify('BFSI Statement CSV downloaded!');
+  }
+
+  downloadReceipt(payment: Payment) {
+    this.receiptExport.printTransactionReceipt(payment);
   }
 
   openProfile() {
     this.showNotifications.set(false);
     this.showProfileModal.set(true);
-    this.billService.getProfile().subscribe({
-      next: (p) => this.profile.set(p),
+    this.profileService.loadProfile().subscribe({
       error: () => {
         const storedEmail = localStorage.getItem('userEmail') || localStorage.getItem('email') || '';
         if (storedEmail && !this.profile().email) {
@@ -257,7 +296,7 @@ export class DashboardComponent implements OnInit {
   }
 
   saveProfile() {
-    this.billService.updateProfile(this.profile()).subscribe(() => {
+    this.profileService.updateProfile(this.profile()).subscribe(() => {
       this.showProfileModal.set(false);
       this.notify('BFSI Profile & Bank KYC saved!');
     });
