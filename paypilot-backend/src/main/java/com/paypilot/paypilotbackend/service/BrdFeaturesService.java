@@ -192,6 +192,7 @@ public class BrdFeaturesService {
 
     @Transactional
     public boolean resetPassword(String email, String newPassword) {
+        if (newPassword == null || !newPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$")) { throw new RuntimeException("Password must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number, and 1 special character."); }
         return userRepository.findByEmail(email)
                 .map(u -> {
                     u.setPassword(passwordEncoder.encode(newPassword));

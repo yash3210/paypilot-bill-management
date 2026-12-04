@@ -6,6 +6,9 @@ import { AuthService } from '../../../core/services/auth.service';
 import { BillService } from '../../../core/services/bill.service';
 import { ImageCaptchaComponent } from '../../../shared/components/image-captcha.component';
 
+const BANKING_PWD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -47,8 +50,9 @@ import { ImageCaptchaComponent } from '../../../shared/components/image-captcha.
                   Forgot Password?
                 </button>
               </div>
-              <input type="password" name="password" [(ngModel)]="password" required placeholder="••••••••"
+              <input type="password" name="password" [(ngModel)]="password" required placeholder="Min 8 chars (A-z, 0-9, @#$)"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+              <p class="text-[11px] text-slate-400 mt-1">BFSI Policy: Min 8 chars with 1 uppercase, 1 lowercase, 1 number & 1 special char.</p>
             </div>
 
             <button type="submit" [disabled]="loading()"
@@ -106,9 +110,16 @@ import { ImageCaptchaComponent } from '../../../shared/components/image-captcha.
                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">New Password</label>
-              <input type="password" [(ngModel)]="newPassword" placeholder="Minimum 6 characters"
+              <label class="block text-xs font-bold text-slate-600 mb-1">New Banking Password</label>
+              <input type="password" [(ngModel)]="newPassword" placeholder="e.g. PayPilot@123"
                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] grid grid-cols-2 gap-1 font-semibold">
+              <span [class]="resetPwdChecks().minLen ? 'text-emerald-600' : 'text-slate-500'">{{ resetPwdChecks().minLen ? '✅' : '○' }} Min 8 chars</span>
+              <span [class]="resetPwdChecks().upper ? 'text-emerald-600' : 'text-slate-500'">{{ resetPwdChecks().upper ? '✅' : '○' }} 1 Uppercase</span>
+              <span [class]="resetPwdChecks().lower ? 'text-emerald-600' : 'text-slate-500'">{{ resetPwdChecks().lower ? '✅' : '○' }} 1 Lowercase</span>
+              <span [class]="resetPwdChecks().digit ? 'text-emerald-600' : 'text-slate-500'">{{ resetPwdChecks().digit ? '✅' : '○' }} 1 Number</span>
+              <span [class]="resetPwdChecks().special ? 'text-emerald-600' : 'text-slate-500'" class="col-span-2">{{ resetPwdChecks().special ? '✅' : '○' }} 1 Special char (!&#64;#$%^&amp;*)</span>
             </div>
             <div class="flex gap-2">
               <button type="button" (click)="step.set('LOGIN'); errorMsg.set('')" class="w-1/3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">
@@ -146,10 +157,29 @@ export class LoginComponent {
   errorMsg = signal('');
   successMsg = signal('');
 
+  resetPwdChecks() {
+    const p = this.newPassword || '';
+    return {
+      minLen: p.length >= 8,
+      upper: /[A-Z]/.test(p),
+      lower: /[a-z]/.test(p),
+      digit: /\d/.test(p),
+      special: /[^A-Za-z0-9]/.test(p)
+    };
+  }
+
   submitCredentials() {
     this.errorMsg.set('');
+    if (!EMAIL_REGEX.test(this.email.trim())) {
+      this.errorMsg.set('Please enter a valid registered email address.');
+      return;
+    }
+    if (!BANKING_PWD_REGEX.test(this.password)) {
+      this.errorMsg.set('Password must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number & 1 special character.');
+      return;
+    }
     this.loading.set(true);
-    this.authService.login({ email: this.email, password: this.password }).subscribe({
+    this.authService.login({ email: this.email.trim(), password: this.password }).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         this.pendingToken = res.token;
@@ -198,11 +228,15 @@ export class LoginComponent {
   }
 
   handleResetPassword() {
-    if (!this.resetEmail || !this.newPassword) {
-      this.errorMsg.set('Please enter both email and new password.');
+    if (!EMAIL_REGEX.test(this.resetEmail.trim())) {
+      this.errorMsg.set('Please enter a valid registered email address.');
       return;
     }
-    this.billService.resetPassword(this.resetEmail, this.newPassword).subscribe({
+    if (!BANKING_PWD_REGEX.test(this.newPassword)) {
+      this.errorMsg.set('New password must be min 8 chars with 1 uppercase, 1 lowercase, 1 number & 1 special character.');
+      return;
+    }
+    this.billService.resetPassword(this.resetEmail.trim(), this.newPassword).subscribe({
       next: () => {
         this.errorMsg.set('');
         this.successMsg.set('Password updated! Please log in with your new password.');

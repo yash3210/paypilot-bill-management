@@ -5,6 +5,22 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ImageCaptchaComponent } from '../../../shared/components/image-captcha.component';
 
+const BANKING_PWD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+function bankingPasswordValidator(control: AbstractControl): ValidationErrors | null {
+  const val: string = control.value || '';
+  if (!val) return null;
+  return BANKING_PWD_REGEX.test(val) ? null : { weakPassword: true };
+}
+
+function adultDobValidator(control: AbstractControl): ValidationErrors | null {
+  if (!control.value) return null;
+  const dob = new Date(control.value);
+  const cutoff = new Date();
+  cutoff.setFullYear(cutoff.getFullYear() - 18);
+  return dob <= cutoff ? null : { underage: true };
+}
+
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const pwd = control.get('password')?.value;
   const confirm = control.get('confirmPassword')?.value;
@@ -23,7 +39,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             PP
           </div>
           <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Create PayPilot Account</h1>
-          <p class="text-xs text-slate-500 mt-1">Start tracking and paying your bills securely</p>
+          <p class="text-xs text-slate-500 mt-1">BFSI-Compliant Secure Customer Onboarding</p>
         </div>
 
         @if (errorMessage()) {
@@ -35,15 +51,21 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (as per KYC) *</label>
               <input type="text" formControlName="fullName" placeholder="Yash Sharma"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+              @if (registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid) {
+                <p class="text-[11px] text-rose-600 font-semibold mt-1">Enter full name (min 3 letters).</p>
+              }
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Date of Birth *</label>
-              <input type="date" formControlName="dob" [max]="maxDob"
+              <label class="block text-xs font-bold text-slate-700 mb-1">Date of Birth (18+ Years) *</label>
+              <input type="date" formControlName="dob" [max]="maxAdultDob"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+              @if (registerForm.get('dob')?.touched && registerForm.get('dob')?.hasError('underage')) {
+                <p class="text-[11px] text-rose-600 font-semibold mt-1">Account holder must be at least 18 years old.</p>
+              }
             </div>
           </div>
 
@@ -52,26 +74,54 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               <label class="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
               <input type="email" formControlName="email" placeholder="yash@paypilot.com"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+              @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
+                <p class="text-[11px] text-rose-600 font-semibold mt-1">Enter a valid email address.</p>
+              }
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
-              <input type="tel" formControlName="phoneNumber" placeholder="9876543210"
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (10-digit)</label>
+              <input type="tel" maxlength="10" formControlName="phoneNumber" placeholder="9876543210"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+              @if (registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid) {
+                <p class="text-[11px] text-rose-600 font-semibold mt-1">Enter valid 10-digit Indian mobile number.</p>
+              }
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars) *</label>
-              <input type="password" formControlName="password" placeholder="••••••••"
+              <label class="block text-xs font-bold text-slate-700 mb-1">Banking Password *</label>
+              <input type="password" formControlName="password" placeholder="e.g. PayPilot@123"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Confirm Password *</label>
-              <input type="password" formControlName="confirmPassword" placeholder="••••••••"
+              <input type="password" formControlName="confirmPassword" placeholder="Re-enter password"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- Live Banking Password Policy Checklist -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+            <p class="font-bold text-slate-700 mb-1">BFSI Password Security Policy:</p>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1 font-semibold">
+              <span [class]="pwdChecks().minLen ? 'text-emerald-600' : 'text-slate-500'">
+                {{ pwdChecks().minLen ? '✅' : '○' }} Min 8 characters
+              </span>
+              <span [class]="pwdChecks().upper ? 'text-emerald-600' : 'text-slate-500'">
+                {{ pwdChecks().upper ? '✅' : '○' }} 1 Uppercase (A-Z)
+              </span>
+              <span [class]="pwdChecks().lower ? 'text-emerald-600' : 'text-slate-500'">
+                {{ pwdChecks().lower ? '✅' : '○' }} 1 Lowercase (a-z)
+              </span>
+              <span [class]="pwdChecks().digit ? 'text-emerald-600' : 'text-slate-500'">
+                {{ pwdChecks().digit ? '✅' : '○' }} 1 Number (0-9)
+              </span>
+              <span [class]="pwdChecks().special ? 'text-emerald-600' : 'text-slate-500'" class="col-span-2">
+                {{ pwdChecks().special ? '✅' : '○' }} 1 Special character (!&#64;#$%^&amp;*)
+              </span>
             </div>
           </div>
 
@@ -122,20 +172,36 @@ export class RegisterComponent {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly captchaVerified = signal(false);
-  readonly maxDob = new Date().toISOString().split('T')[0];
+  readonly maxAdultDob = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    return d.toISOString().split('T')[0];
+  })();
 
   readonly registerForm = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(2)]],
-    dob: ['', [Validators.required]],
+    fullName: ['', [Validators.required, Validators.minLength(3), Validators.pattern(/^[a-zA-Z\s.'-]+$/)]],
+    dob: ['', [Validators.required, adultDobValidator]],
     email: ['', [Validators.required, Validators.email]],
-    phoneNumber: [''],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    phoneNumber: ['', [Validators.pattern(/^([6-9]\d{9})?$/)]],
+    password: ['', [Validators.required, bankingPasswordValidator]],
     confirmPassword: ['', [Validators.required]],
     notifyEmail: [true],
     notifyMobile: [false]
   }, { validators: passwordMatchValidator });
 
+  pwdChecks() {
+    const p = this.registerForm.get('password')?.value || '';
+    return {
+      minLen: p.length >= 8,
+      upper: /[A-Z]/.test(p),
+      lower: /[a-z]/.test(p),
+      digit: /\d/.test(p),
+      special: /[^A-Za-z0-9]/.test(p)
+    };
+  }
+
   onSubmit(): void {
+    this.registerForm.markAllAsTouched();
     if (this.registerForm.invalid || !this.captchaVerified()) return;
     const val = this.registerForm.getRawValue();
 
@@ -147,8 +213,8 @@ export class RegisterComponent {
     this.errorMessage.set(null);
 
     this.authService.register({
-      fullName: val.fullName,
-      email: val.email,
+      fullName: val.fullName.trim(),
+      email: val.email.trim(),
       password: val.password,
       phoneNumber: val.phoneNumber,
       dob: val.dob,
