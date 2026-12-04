@@ -141,7 +141,14 @@ public class BillController {
                     b.setAmountDue(BigDecimal.ZERO);
                     b.setStatus(BillStatus.PAID);
                     b.setPaidAt(LocalDateTime.now());
-                    return ResponseEntity.ok(billRepository.save(b));
+                    Bill saved = billRepository.save(b);
+                    if (saved.isRecurring()) {
+                        String freq = saved.getPaymentFrequency() != null ? saved.getPaymentFrequency().toUpperCase() : "MONTHLY";
+                        LocalDate baseDue = saved.getDueDate() != null ? saved.getDueDate() : LocalDate.now();
+                        LocalDate nextDue = freq.contains("WEEK") ? baseDue.plusWeeks(1) : (freq.contains("YEAR") ? baseDue.plusYears(1) : baseDue.plusMonths(1));
+                        billRepository.save(Bill.builder().user(saved.getUser()).billerName(saved.getBillerName()).category(saved.getCategory()).billDate(LocalDate.now()).dueDate(nextDue).amount(saved.getAmount()).amountDue(saved.getAmount()).reminderFrequency(saved.getReminderFrequency()).recurring(true).paymentFrequency(saved.getPaymentFrequency()).notes(saved.getNotes()).status(BillStatus.PENDING).build());
+                    }
+                    return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

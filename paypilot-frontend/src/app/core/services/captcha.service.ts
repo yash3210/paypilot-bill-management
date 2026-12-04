@@ -11,7 +11,7 @@ export interface ImageCaptcha {
 export class CaptchaService {
   generateImageCaptcha(): ImageCaptcha {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
+    let code = '';npm
     for (let i = 0; i < 6; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
     }

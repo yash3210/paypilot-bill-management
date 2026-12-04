@@ -1,20 +1,15 @@
-# PayPilot — BFSI Bill Management & Payment Platform
+# PayPilot - BFSI Bill Management & Payment Platform
 
-Full-stack fintech bill management web application built with **Spring Boot 4.2 (Java 17/21, Spring Security 7, PostgreSQL)** and **Angular 18+ (Standalone Components, Signals, Reactive Forms)**.
+Full-stack BFSI bill management, scheduled auto-pay, smart reminders, and spend analytics platform built with **Spring Boot 3**, **PostgreSQL**, and **Angular 19**.
 
-## Core Features
-- **JWT Authentication & Security**: User registration, login, BCrypt password hashing, stateless JWT token validation, and Angular HTTP Auth Interceptor + Route Guards.
-- **Bills Management (`/api/bills`)**: Create, view, filter (`ALL`, `PENDING`, `PAID`, `OVERDUE`), and delete recurring utility, card, and subscription bills per authenticated user.
-- **Payment Gateway Simulator & Receipts (`/api/payments`)**: Interactive checkout modal supporting UPI, Debit Card, Credit Card, and Net Banking with auto-generated transaction reference IDs (`TXN-YYYYMMDD-XXXXXX`) and persistent payment history.
-- **Real-Time KPI Dashboard**: Live reactive calculation of total pending dues, total paid amount, and transaction counts using Angular Signals.
+## Core Capabilities
+- **Multi-Step BFSI Auth & KYC:** Registration, JWT Login, Image Captcha + 2FA OTP verification, Password Reset, and Bank/PAN KYC profile management.
+- **Bill Lifecycle Management:** Add, edit, search, filter (category, status, date range, overdue sorting), snooze due dates, and auto-generate next-cycle bills for recurring billers.
+- **Payments & Receipts:** Full and partial payments across UPI, Net Banking, Credit Card, and Debit Card with unique TXN references, printable PDF receipts, and CSV statement export.
+- **Scheduled Auto-Pay:** Future-dated payment instructions with automated background execution, manual Run Due Now trigger, and modify/cancel controls.
+- **Smart Reminders & Analytics:** Per-bill notification schedules (Email/SMS) and category-wise spend progress tracking.
 
-## Running Locally
-
-### 1. Backend (Spring Boot on port 8080)
-    cd paypilot-backend
-    ./mvnw spring-boot:run
-
-### 2. Frontend (Angular on port 4200)
-    cd paypilot-frontend
-    npm install
-    npm start
+## Local Setup
+1. **Database (PostgreSQL):** Create database `paypilot_db`.
+2. **Backend (Spring Boot 3):** `cd paypilot-backend && ./mvnw spring-boot:run`
+3. **Frontend (Angular 19):** `cd paypilot-frontend && npm install && npm start`

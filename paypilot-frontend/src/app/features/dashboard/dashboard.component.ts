@@ -83,6 +83,26 @@ export class DashboardComponent implements OnInit {
   selectedSnoozeBill = signal<Bill | null>(null);
   snoozeDateInput = '';
 
+  selectedEditBill = signal<Bill | null>(null);
+  editBillForm: any = { billerName: '', category: 'HOUSE_RENT', amount: 0, dueDate: '', recurring: false };
+
+  categoryBreakdown = computed(() => {
+    const map = new Map<string, { category: string; total: number; paid: number }>();
+    for (const b of this.bills()) {
+      const key = b.category || 'OTHER';
+      const entry = map.get(key) || { category: key, total: 0, paid: 0 };
+      const amt = Number(b.amount || 0);
+      const due = Number(b.amountDue || 0);
+      entry.total += amt;
+      entry.paid += Math.max(0, amt - due);
+      map.set(key, entry);
+    }
+    return Array.from(map.values()).map(item => ({
+      ...item,
+      percent: item.total > 0 ? Math.min(100, Math.round((item.paid / item.total) * 100)) : 0
+    }));
+  });
+
   // Computed KPIs
   totalDue = computed(() =>
     this.bills().filter(b => b.status !== 'PAID').reduce((sum, b) => sum + Number(b.amountDue || 0), 0)
@@ -172,7 +192,7 @@ export class DashboardComponent implements OnInit {
 
     const payload: any = {
       billerName: this.newBill.billerName.trim(),
-      category: this.newBill.category || 'UTILITIES',
+      category: this.newBill.category || 'HOUSE_RENT',
       dueDate: this.newBill.dueDate,
       amount: Number(this.newBill.amount),
       reminderFrequency: this.newBill.reminderFrequency || '3 Days Before',
@@ -190,7 +210,7 @@ export class DashboardComponent implements OnInit {
       next: () => {
         this.newBill = {
           billerName: '',
-          category: 'UTILITIES',
+          category: 'HOUSE_RENT',
           billDate: '',
           dueDate: '',
           amount: 0,
@@ -236,6 +256,39 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  openEditModal(bill: Bill) {
+    this.selectedEditBill.set(bill);
+    this.editBillForm = {
+      billerName: bill.billerName,
+      category: bill.category,
+      amount: Number(bill.amount),
+      dueDate: bill.dueDate,
+      recurring: !!bill.recurring
+    };
+  }
+
+  submitEditBill() {
+    const bill = this.selectedEditBill();
+    if (!bill || !this.editBillForm.billerName?.trim() || !this.editBillForm.dueDate || Number(this.editBillForm.amount) <= 0) {
+      this.notify('Please enter valid bill details.');
+      return;
+    }
+    this.billService.updateBill(bill.id, {
+      billerName: this.editBillForm.billerName.trim(),
+      category: this.editBillForm.category,
+      amount: Number(this.editBillForm.amount),
+      dueDate: this.editBillForm.dueDate,
+      recurring: !!this.editBillForm.recurring
+    }).subscribe({
+      next: () => {
+        this.selectedEditBill.set(null);
+        this.notify('Bill updated successfully!');
+        this.loadAllData();
+      },
+      error: (err) => this.notify(err?.error?.message || 'Failed to update bill.')
+    });
+  }
+
   openSnoozeModal(bill: Bill) {
     this.selectedSnoozeBill.set(bill);
     this.snoozeDateInput = bill.dueDate;
@@ -266,9 +319,16 @@ export class DashboardComponent implements OnInit {
   }
 
   submitReminderSetting() {
-    this.reminderService.saveReminder(this.reminderForm).subscribe(() => {
-      this.notify('Reminder settings updated!!');
-      this.loadAllData();
+    if (!this.reminderForm.billId) {
+      this.notify('Please select a bill first.');
+      return;
+    }
+    this.reminderService.saveReminder(this.reminderForm).subscribe({
+      next: () => {
+        this.notify('Reminder settings updated!!');
+        this.loadAllData();
+      },
+      error: (err) => this.notify(err?.error?.message || 'Failed to save reminder settings.')
     });
   }
 
@@ -282,10 +342,16 @@ export class DashboardComponent implements OnInit {
   }
 
   submitSchedulePayment() {
-    if (!this.scheduleForm.billId || !this.scheduleForm.scheduledDate) return;
-    this.scheduleService.createSchedule(this.scheduleForm).subscribe(() => {
-      this.notify(`${this.scheduleForm.payeeName} Scheduled for payment!!`);
-      this.loadAllData();
+    if (!this.scheduleForm.billId || !this.scheduleForm.scheduledDate) {
+      this.notify('Please select a bill and scheduled date.');
+      return;
+    }
+    this.scheduleService.createSchedule(this.scheduleForm).subscribe({
+      next: () => {
+        this.notify(`${this.scheduleForm.payeeName} Scheduled for payment!!`);
+        this.loadAllData();
+      },
+      error: (err) => this.notify(err?.error?.message || 'Failed to schedule payment.')
     });
   }
 
@@ -336,9 +402,12 @@ export class DashboardComponent implements OnInit {
   }
 
   saveProfile() {
-    this.profileService.updateProfile(this.profile()).subscribe(() => {
-      this.showProfileModal.set(false);
-      this.notify('BFSI Profile & Bank KYC saved!');
+    this.profileService.updateProfile(this.profile()).subscribe({
+      next: () => {
+        this.showProfileModal.set(false);
+        this.notify('BFSI Profile & Bank KYC saved!');
+      },
+      error: (err) => this.notify(err?.error?.message || 'Failed to save profile.')
     });
   }
 

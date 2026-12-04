@@ -19,18 +19,18 @@ public class BrdFeaturesController {
         this.brdFeaturesService = brdFeaturesService;
     }
 
-    @GetMapping("/schedules")
+    @GetMapping({"/schedules", "/scheduled-payments"})
     public List<ScheduledPayment> getSchedules(Authentication auth) {
         return brdFeaturesService.getSchedulesForUser(brdFeaturesService.getUserByEmail(auth.getName()));
     }
 
-    @PostMapping("/schedules")
+    @PostMapping({"/schedules", "/scheduled-payments"})
     public ResponseEntity<ScheduledPayment> createSchedule(@RequestBody Map<String, Object> req, Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         return ResponseEntity.ok(brdFeaturesService.createSchedule(user, req));
     }
 
-    @PutMapping("/schedules/{id}")
+    @PutMapping({"/schedules/{id}", "/scheduled-payments/{id}"})
     public ResponseEntity<ScheduledPayment> modifySchedule(@PathVariable Long id, @RequestBody Map<String, String> req, Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         return brdFeaturesService.modifySchedule(user, id, req)
@@ -38,7 +38,7 @@ public class BrdFeaturesController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PatchMapping("/schedules/{id}/cancel")
+    @PatchMapping({"/schedules/{id}/cancel", "/scheduled-payments/{id}/cancel"})
     public ResponseEntity<ScheduledPayment> cancelSchedule(@PathVariable Long id, Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         return brdFeaturesService.cancelSchedule(user, id)
@@ -46,7 +46,7 @@ public class BrdFeaturesController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/schedules/run-due")
+    @PostMapping({"/schedules/run-due", "/scheduled-payments/run-due"})
     public ResponseEntity<?> runDueSchedules(Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         int executed = brdFeaturesService.runDueSchedulesForUser(user);
@@ -64,12 +64,12 @@ public class BrdFeaturesController {
         return ResponseEntity.ok(brdFeaturesService.saveReminder(user, req));
     }
 
-    @GetMapping("/profile")
+    @GetMapping({"/profile", "/users/profile"})
     public ResponseEntity<User> getProfile(Authentication auth) {
         return ResponseEntity.ok(brdFeaturesService.getUserByEmail(auth.getName()));
     }
 
-    @PutMapping("/profile")
+    @PutMapping({"/profile", "/users/profile"})
     public ResponseEntity<User> updateProfile(@RequestBody Map<String, String> req, Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         return ResponseEntity.ok(brdFeaturesService.updateProfile(user, req));

@@ -35,6 +35,30 @@ public class PaymentController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
+
+    private void spawnNextRecurringBillIfNeeded(Bill bill) {
+        if (!bill.isRecurring()) return;
+        String freq = bill.getPaymentFrequency() != null ? bill.getPaymentFrequency().toUpperCase() : "MONTHLY";
+        LocalDate baseDue = bill.getDueDate() != null ? bill.getDueDate() : LocalDate.now();
+        LocalDate nextDue = freq.contains("WEEK") ? baseDue.plusWeeks(1)
+                : (freq.contains("YEAR") || freq.contains("ANNUAL") ? baseDue.plusYears(1) : baseDue.plusMonths(1));
+        Bill next = Bill.builder()
+                .user(bill.getUser())
+                .billerName(bill.getBillerName())
+                .category(bill.getCategory())
+                .billDate(LocalDate.now())
+                .dueDate(nextDue)
+                .amount(bill.getAmount())
+                .amountDue(bill.getAmount())
+                .reminderFrequency(bill.getReminderFrequency())
+                .recurring(true)
+                .paymentFrequency(bill.getPaymentFrequency())
+                .notes(bill.getNotes())
+                .status(BillStatus.PENDING)
+                .build();
+        billRepository.save(next);
+    }
+
     @GetMapping
     public List<Payment> getUserPayments(Authentication auth) {
         return paymentRepository.findByUserOrderByPaidAtDesc(getCurrentUser(auth));
@@ -75,6 +99,7 @@ public class PaymentController {
         if (remaining.compareTo(BigDecimal.ZERO) == 0) {
             bill.setStatus(BillStatus.PAID);
             bill.setPaidAt(LocalDateTime.now());
+            spawnNextRecurringBillIfNeeded(bill);
         } else {
             bill.setStatus(BillStatus.PARTIALLY_PAID);
         }

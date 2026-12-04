@@ -17,6 +17,8 @@ public class SchemaPatcher implements CommandLineRunner {
             jdbcTemplate.execute("ALTER TABLE bills ADD COLUMN IF NOT EXISTS recurring boolean NOT NULL DEFAULT false");
             jdbcTemplate.execute("ALTER TABLE bills DROP CONSTRAINT IF EXISTS bills_category_check");
             jdbcTemplate.execute("ALTER TABLE bills DROP CONSTRAINT IF EXISTS bills_status_check");
+            jdbcTemplate.execute("ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_category_check");
+            jdbcTemplate.execute("ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_payment_method_check");
         } catch (Exception ignored) {
         }
     }
