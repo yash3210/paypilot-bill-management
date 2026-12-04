@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { BillService } from '../../../core/services/bill.service';
@@ -74,29 +75,35 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
             <app-image-captcha (verifiedChange)="onCaptchaVerified($event)" />
 
-            <button type="button" (click)="proceedAfterCaptcha()" [disabled]="!captchaVerified()"
+            <button type="button" (click)="proceedAfterCaptcha()" [disabled]="!captchaVerified() || loading()"
               class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
-              Continue to OTP Verification
+              {{ loading() ? 'Sending Real OTP to Phone/Gmail...' : 'Send 2FA OTP to Phone & Gmail' }}
             </button>
           </div>
         }
 
         @if (step() === 'OTP') {
           <div class="space-y-4">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-              <p class="text-xs font-bold text-emerald-800">Step 3: 2FA One-Time Password</p>
-              <p class="text-[11px] text-emerald-700 mt-1">Demo BFSI Verification OTP: <span class="font-mono font-black text-sm bg-white px-2 py-0.5 rounded border border-emerald-300">{{ generatedOtp() }}</span></p>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-center">
+              <p class="text-xs font-bold text-indigo-900">Step 3: Live 2FA OTP Sent</p>
+              <p class="text-[11px] text-indigo-700 mt-1">{{ otpDeliveryInfo() }}</p>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 6-Digit OTP</label>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-bold text-slate-700">Enter 6-Digit OTP</label>
+                <button type="button" (click)="proceedAfterCaptcha()" [disabled]="loading()"
+                  class="text-xs font-bold text-indigo-600 hover:underline">
+                  Resend OTP
+                </button>
+              </div>
               <input type="text" maxlength="6" [(ngModel)]="otpInput" (keyup.enter)="verifyOtp()" placeholder="••••••"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-center text-lg font-mono font-bold tracking-[0.4em]" />
             </div>
 
-            <button type="button" (click)="verifyOtp()"
-              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
-              Verify OTP & Enter PayPilot
+            <button type="button" (click)="verifyOtp()" [disabled]="loading() || otpInput.trim().length !== 6"
+              class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+              {{ loading() ? 'Verifying OTP...' : 'Verify OTP & Enter PayPilot' }}
             </button>
           </div>
         }
@@ -138,6 +145,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export class LoginComponent {
   private authService = inject(AuthService);
   private billService = inject(BillService);
+  private http = inject(HttpClient);
   private router = inject(Router);
 
   step = signal<'LOGIN' | 'CAPTCHA' | 'OTP' | 'FORGOT'>('LOGIN');
@@ -147,7 +155,7 @@ export class LoginComponent {
   password = '';
   loading = signal(false);
 
-  generatedOtp = signal('');
+  otpDeliveryInfo = signal('Check your registered Gmail inbox or Telegram phone notification.');
   otpInput = '';
   private pendingToken = '';
 
@@ -209,22 +217,41 @@ export class LoginComponent {
       this.errorMsg.set('Please complete the image verification first.');
       return;
     }
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    this.generatedOtp.set(otp);
-    this.otpInput = otp;
-    this.successMsg.set('');
-    this.step.set('OTP');
+    this.loading.set(true);
+    this.errorMsg.set('');
+    this.http.post<any>('http://localhost:8080/api/auth/send-otp', { email: this.email.trim() }).subscribe({
+      next: (res) => {
+        this.loading.set(false);
+        this.otpInput = '';
+        this.otpDeliveryInfo.set(res?.message || 'OTP sent to your registered Gmail & Telegram!');
+        this.successMsg.set(res?.message || 'OTP Sent!');
+        this.step.set('OTP');
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMsg.set(err?.error?.message || 'Failed to dispatch OTP.');
+      }
+    });
   }
 
   verifyOtp() {
-    if (this.otpInput.trim() === this.generatedOtp()) {
-      localStorage.setItem('token', this.pendingToken);
-      this.errorMsg.set('');
-      this.successMsg.set('OTP Verified!! Redirecting to PayPilot...');
-      setTimeout(() => this.router.navigate(['/dashboard']), 500);
-    } else {
-      this.errorMsg.set('Invalid OTP! Please enter the 6-digit code shown above.');
-    }
+    this.loading.set(true);
+    this.errorMsg.set('');
+    this.http.post<any>('http://localhost:8080/api/auth/verify-otp', {
+      email: this.email.trim(),
+      otp: this.otpInput.trim()
+    }).subscribe({
+      next: () => {
+        this.loading.set(false);
+        localStorage.setItem('token', this.pendingToken);
+        this.successMsg.set('2FA OTP Verified!! Redirecting to PayPilot...');
+        setTimeout(() => this.router.navigate(['/dashboard']), 500);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMsg.set(err?.error?.message || 'Invalid or expired OTP! Please check your Gmail/Telegram.');
+      }
+    });
   }
 
   handleResetPassword() {

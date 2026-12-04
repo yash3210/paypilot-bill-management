@@ -27,7 +27,189 @@ export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  activeHub = signal<'HOME' | 'MANAGE' | 'SCHEDULE' | 'TRACK'>('HOME');
+  activeHub = signal<'HOME' | 'MANAGE' | 'SCHEDULE' | 'TRACK' | 'AUTOPAY'>('HOME');
+  // BFSI Analytics & Health State
+  totalSpend = computed(() => this.totalPaid() + this.totalDue());
+  cashflowData = computed(() => {
+    const paid = this.totalPaid();
+    const due = this.totalDue();
+    const currentOutflow = paid + due > 0 ? paid + due : 88000;
+    return {
+      months: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      income: [145000, 152000, 148000, 165000, 160000, Math.max(172000, Math.round(currentOutflow * 1.65))],
+      expenses: [82000, 76000, 91000, 84000, 79000, currentOutflow]
+    };
+  });
+  billHealthScore = computed(() => Math.max(72, 98 - this.overdueCount() * 6));
+  zeroLateFeeStreak = signal(18);
+
+  // Smart OCR & Quick-Pay Drawer State
+  ocrDropzoneActive = signal(false);
+  selectedQuickPayBill = signal<Bill | null>(null);
+  quickPayMethod = signal('UPI');
+
+  // Monthly Bill Calendar State
+  currentCalendarMonth = signal(new Date().getMonth());
+  currentCalendarYear = signal(new Date().getFullYear());
+  selectedCalendarDay = signal<number>(new Date().getDate());
+
+  calendarMonthLabel = computed(() => {
+    return new Date(this.currentCalendarYear(), this.currentCalendarMonth(), 1)
+      .toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  });
+
+  calendarDays = computed(() => {
+    const year = this.currentCalendarYear();
+    const month = this.currentCalendarMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const allBills = this.bills();
+    return Array.from({ length: daysInMonth }, (_, idx) => {
+      const day = idx + 1;
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dayBills = allBills.filter(b => b.dueDate === iso);
+      return { day, iso, bills: dayBills };
+    });
+  });
+
+  // Subscription Detective & Digital Receipt State
+  subscriptionList = computed(() => {
+    const recurringFromDb = this.bills()
+      .filter(b => b.recurring)
+      .map(b => ({
+        id: 'bill-' + b.id,
+        name: b.billerName,
+        amount: Number(b.amountDue || 0),
+        frequency: 'Monthly',
+        tag: b.category || 'Recurring Bill'
+      }));
+    const defaults = [
+      { id: 'sub-1', name: 'Netflix Ultra HD', amount: 649, frequency: 'Monthly', tag: 'Entertainment' },
+      { id: 'sub-2', name: 'Amazon Prime', amount: 1499, frequency: 'Yearly', tag: 'Shopping & Video' },
+      { id: 'sub-3', name: 'Spotify Duo', amount: 149, frequency: 'Monthly', tag: 'Music' },
+      { id: 'sub-4', name: 'JioHotstar Super', amount: 299, frequency: 'Monthly', tag: 'Sports & OTT' }
+    ];
+    return [...recurringFromDb, ...defaults];
+  });
+  subscriptionSavingsPotential = signal(588);
+  selectedReceipt = signal<Payment | null>(null);
+
+  // Smart Auto-Pay Rules & Linked Bank Vault State
+  autoPaySearch = signal('');
+  autoPayStatusFilter = signal<'ALL' | 'ACTIVE' | 'PAUSED'>('ALL');
+  showNewRuleModal = signal(false);
+  showAddBankModal = signal(false);
+  selectedBankId = signal<string>('bank-hdfc');
+
+  linkedBanks = signal([
+    {
+      id: 'bank-hdfc',
+      bankName: 'HDFC Bank Savings',
+      type: 'Primary Auto-Debit',
+      last4: '4589',
+      balance: 148500,
+      upiId: 'yash.paypilot@okhdfcbank',
+      gradient: 'from-indigo-600 via-blue-600 to-indigo-800'
+    },
+    {
+      id: 'bank-icici',
+      bankName: 'ICICI Platinum Vault',
+      type: 'Backup Mandate',
+      last4: '8821',
+      balance: 82400,
+      upiId: 'yash.vault@okicici',
+      gradient: 'from-slate-800 via-indigo-950 to-slate-900'
+    },
+    {
+      id: 'bank-axis',
+      bankName: 'Axis UPI Instant',
+      type: 'Micro-Bills (< ₹2,000)',
+      last4: '3104',
+      balance: 34250,
+      upiId: 'yash@okaxis',
+      gradient: 'from-violet-700 via-purple-800 to-slate-900'
+    }
+  ]);
+
+  newBankForm = { bankName: '', last4: '', balance: 50000, upiId: '' };
+
+  autoPayRules = signal([
+    {
+      id: 'rule-1',
+      billerName: 'House Rent Mandate',
+      category: 'HOUSE_RENT',
+      nextPaymentDate: '2026-12-01',
+      expectedAmount: 18500,
+      maxCap: 20000,
+      minCap: 5000,
+      ceilingLimit: 30000,
+      active: true,
+      trend: '+0.0%',
+      bankId: 'bank-hdfc'
+    },
+    {
+      id: 'rule-2',
+      billerName: 'Electricity Board (NPCL)',
+      category: 'ELECTRICITY',
+      nextPaymentDate: '2026-12-15',
+      expectedAmount: 3200,
+      maxCap: 4500,
+      minCap: 500,
+      ceilingLimit: 10000,
+      active: true,
+      trend: '+4.2%',
+      bankId: 'bank-hdfc'
+    },
+    {
+      id: 'rule-3',
+      billerName: 'Fiber Broadband & OTT',
+      category: 'INTERNET',
+      nextPaymentDate: '2026-12-18',
+      expectedAmount: 1199,
+      maxCap: 1500,
+      minCap: 300,
+      ceilingLimit: 5000,
+      active: false,
+      trend: '-2.1%',
+      bankId: 'bank-axis'
+    },
+    {
+      id: 'rule-4',
+      billerName: 'Term Life & Health Cover',
+      category: 'INSURANCE',
+      nextPaymentDate: '2026-12-22',
+      expectedAmount: 6400,
+      maxCap: 7000,
+      minCap: 1000,
+      ceilingLimit: 15000,
+      active: true,
+      trend: '0.0%',
+      bankId: 'bank-icici'
+    }
+  ]);
+
+  newRuleForm = {
+    billerName: '',
+    category: 'ELECTRICITY',
+    nextPaymentDate: new Date().toISOString().split('T')[0],
+    expectedAmount: 1500,
+    maxCap: 2500,
+    bankId: 'bank-hdfc'
+  };
+
+  filteredAutoPayRules = computed(() => {
+    const q = this.autoPaySearch().trim().toLowerCase();
+    const status = this.autoPayStatusFilter();
+    return this.autoPayRules().filter(r => {
+      const matchQ = !q || r.billerName.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
+      const matchS = status === 'ALL' || (status === 'ACTIVE' ? r.active : !r.active);
+      return matchQ && matchS;
+    });
+  });
+
+  activeRulesCount = computed(() => this.autoPayRules().filter(r => r.active).length);
+  monthlyAutoPayExposure = computed(() =>
+    this.autoPayRules().filter(r => r.active).reduce((s, r) => s + Number(r.expectedAmount || 0), 0)
+  );
   manageSubTab = signal<'OVERVIEW' | 'ADD' | 'SNOOZE' | 'REMINDERS'>('OVERVIEW');
   trackSubTab = signal<'PROGRESS' | 'OVERVIEW' | 'HISTORY'>('PROGRESS');
 
@@ -410,6 +592,148 @@ export class DashboardComponent implements OnInit {
       error: (err) => this.notify(err?.error?.message || 'Failed to save profile.')
     });
   }
+  toggleAutoPayRule(id: string) {
+    this.autoPayRules.update(list =>
+      list.map(r => r.id === id ? { ...r, active: !r.active } : r)
+    );
+    const rule = this.autoPayRules().find(r => r.id === id);
+    if (rule) {
+      this.notify(`${rule.billerName} auto-pay ${rule.active ? 'activated' : 'paused'}!`);
+    }
+  }
+
+  updateRuleCap(id: string, val: number) {
+    this.autoPayRules.update(list =>
+      list.map(r => r.id === id ? { ...r, maxCap: Number(val) } : r)
+    );
+  }
+
+  selectLinkedBank(id: string) {
+    this.selectedBankId.set(id);
+    const bank = this.linkedBanks().find(b => b.id === id);
+    if (bank) {
+      this.scheduleForm.payerAccountNumber = `XXXX-XXXX-${bank.last4}`;
+      this.notify(`Default funding source switched to ${bank.bankName} (•••• ${bank.last4})`);
+    }
+  }
+
+  createAutoPayRule() {
+    if (!this.newRuleForm.billerName.trim() || Number(this.newRuleForm.expectedAmount) <= 0) {
+      this.notify('Please enter Biller Name and Expected Bill Amount.');
+      return;
+    }
+    const exp = Number(this.newRuleForm.expectedAmount);
+    const cap = Math.max(exp, Number(this.newRuleForm.maxCap || exp * 1.25));
+    this.autoPayRules.update(list => [
+      {
+        id: `rule-${Date.now()}`,
+        billerName: this.newRuleForm.billerName.trim(),
+        category: this.newRuleForm.category,
+        nextPaymentDate: this.newRuleForm.nextPaymentDate,
+        expectedAmount: exp,
+        maxCap: cap,
+        minCap: Math.round(exp * 0.5),
+        ceilingLimit: Math.round(cap * 2),
+        active: true,
+        trend: 'NEW',
+        bankId: this.newRuleForm.bankId
+      },
+      ...list
+    ]);
+    this.newRuleForm = {
+      billerName: '',
+      category: 'ELECTRICITY',
+      nextPaymentDate: new Date().toISOString().split('T')[0],
+      expectedAmount: 1500,
+      maxCap: 2500,
+      bankId: this.selectedBankId()
+    };
+    this.showNewRuleModal.set(false);
+    this.notify('Smart Auto-Pay Rule created & mandate armed!');
+  }
+
+  addLinkedBankCard() {
+    if (!this.newBankForm.bankName.trim() || !this.newBankForm.last4.trim()) {
+      this.notify('Enter Bank Name and last 4 digits.');
+      return;
+    }
+    const id = `bank-${Date.now()}`;
+    this.linkedBanks.update(list => [
+      ...list,
+      {
+        id,
+        bankName: this.newBankForm.bankName.trim(),
+        type: 'Verified NACH Mandate',
+        last4: this.newBankForm.last4.trim().slice(-4),
+        balance: Number(this.newBankForm.balance || 25000),
+        upiId: this.newBankForm.upiId.trim() || 'paypilot.user@upi',
+        gradient: 'from-emerald-600 via-teal-700 to-slate-900'
+      }
+    ]);
+    this.newBankForm = { bankName: '', last4: '', balance: 50000, upiId: '' };
+    this.showAddBankModal.set(false);
+    this.selectLinkedBank(id);
+  }
+  processOcrScan(file?: File) {
+    this.ocrDropzoneActive.set(false);
+    const label = file?.name || 'Invoice_Scan.pdf';
+    this.notify(`Scanning ${label} via PayPilot Smart OCR...`);
+    setTimeout(() => {
+      this.manageSubTab.set('ADD');
+      this.newBill = {
+        billerName: 'Airtel Xstream Fiber',
+        category: 'INTERNET',
+        billDate: new Date().toISOString().split('T')[0],
+        dueDate: new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0],
+        amount: 1499,
+        reminderFrequency: '3 Days Before',
+        recurring: true,
+        notes: `Auto-extracted from ${label}`
+      };
+      this.notify(`OCR Extracted: Airtel Xstream Fiber • ₹1,499`);
+    }, 600);
+  }
+
+  openQuickPayDrawer(bill: Bill) {
+    this.selectedQuickPayBill.set(bill);
+    this.quickPayMethod.set('UPI');
+  }
+
+  submitQuickPayment() {
+    const bill = this.selectedQuickPayBill();
+    if (!bill) return;
+    this.billService.payBill({
+      billId: bill.id,
+      amount: Number(bill.amountDue),
+      paymentMethod: this.quickPayMethod()
+    }).subscribe({
+      next: (receipt) => {
+        this.selectedQuickPayBill.set(null);
+        this.notify(`Instant ${this.quickPayMethod()} payment of ₹${receipt.amount} verified!`);
+        this.loadAllData();
+      },
+      error: (err) => this.notify(err?.error?.message || 'Quick-Pay failed.')
+    });
+  }
+
+  changeCalendarMonth(delta: number) {
+    let m = this.currentCalendarMonth() + delta;
+    let y = this.currentCalendarYear();
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    this.currentCalendarMonth.set(m);
+    this.currentCalendarYear.set(y);
+  }
+
+  selectCalendarDate(day: number, iso: string) {
+    this.selectedCalendarDay.set(day);
+    this.scheduleForm.scheduledDate = iso;
+    this.notify(`Selected ${iso} for scheduling`);
+  }
+
+
+
+
 
   logout() {
     this.authService.logout();

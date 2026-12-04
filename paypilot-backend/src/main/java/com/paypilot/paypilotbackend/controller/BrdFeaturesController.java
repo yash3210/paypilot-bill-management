@@ -14,9 +14,11 @@ import java.util.Map;
 public class BrdFeaturesController {
 
     private final BrdFeaturesService brdFeaturesService;
+    private final com.paypilot.paypilotbackend.service.NotificationService notificationService;
 
-    public BrdFeaturesController(BrdFeaturesService brdFeaturesService) {
+    public BrdFeaturesController(BrdFeaturesService brdFeaturesService, com.paypilot.paypilotbackend.service.NotificationService notificationService) {
         this.brdFeaturesService = brdFeaturesService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping({"/schedules", "/scheduled-payments"})
@@ -73,6 +75,15 @@ public class BrdFeaturesController {
     public ResponseEntity<User> updateProfile(@RequestBody Map<String, String> req, Authentication auth) {
         User user = brdFeaturesService.getUserByEmail(auth.getName());
         return ResponseEntity.ok(brdFeaturesService.updateProfile(user, req));
+    }
+
+        @PostMapping("/profile/test-alert")
+    public ResponseEntity<?> sendTestAlert(Authentication auth) {
+        User user = brdFeaturesService.getUserByEmail(auth.getName());
+        var channels = notificationService.sendAlert(user, "PayPilot Live Alert Test",
+                "Hi " + user.getFullName() + ", your PayPilot Gmail & Telegram alert channel is active!");
+        return ResponseEntity.ok(Map.of("channels", channels,
+                "message", channels.isEmpty() ? "Configure Gmail/Telegram keys in application.properties first." : "Test alert delivered via: " + String.join(" & ", channels)));
     }
 
     @PostMapping("/auth/reset-password")

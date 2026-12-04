@@ -77,4 +77,5 @@ public class User implements UserDetails {
     private String bankAccountNumber;
     private String ifscCode;
     private String bankingPartner;
+    private String telegramChatId;
 }

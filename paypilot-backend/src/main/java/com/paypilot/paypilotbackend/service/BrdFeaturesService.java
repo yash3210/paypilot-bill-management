@@ -23,6 +23,7 @@ public class BrdFeaturesService {
     private final ScheduledPaymentRepository scheduledPaymentRepository;
     private final ReminderSettingRepository reminderSettingRepository;
     private final PasswordEncoder passwordEncoder;
+    private final NotificationService notificationService;
 
     public BrdFeaturesService(
             BillRepository billRepository,
@@ -30,13 +31,15 @@ public class BrdFeaturesService {
             PaymentRepository paymentRepository,
             ScheduledPaymentRepository scheduledPaymentRepository,
             ReminderSettingRepository reminderSettingRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            NotificationService notificationService) {
         this.billRepository = billRepository;
         this.userRepository = userRepository;
         this.paymentRepository = paymentRepository;
         this.scheduledPaymentRepository = scheduledPaymentRepository;
         this.reminderSettingRepository = reminderSettingRepository;
         this.passwordEncoder = passwordEncoder;
+        this.notificationService = notificationService;
     }
 
     public User getUserByEmail(String email) {
@@ -177,7 +180,14 @@ public class BrdFeaturesService {
         bill.setReminderFrequency(rs.getReminderFrequency());
         billRepository.save(bill);
 
-        return reminderSettingRepository.save(rs);
+        ReminderSetting saved = reminderSettingRepository.save(rs);
+        notificationService.sendAlert(user,
+                "Bill Reminder Activated: " + bill.getBillerName(),
+                "Reminder (" + rs.getReminderFrequency() + ") set for " + bill.getBillerName()
+                + " | Amount Due: Rs." + bill.getAmountDue()
+                + " | Due Date: " + bill.getDueDate()
+                + "\nNote: " + rs.getCustomMessage());
+        return saved;
     }
 
     // --- PROFILE & PASSWORD RESET ---
@@ -187,6 +197,7 @@ public class BrdFeaturesService {
         if (req.containsKey("bankAccountNumber")) user.setBankAccountNumber(req.get("bankAccountNumber"));
         if (req.containsKey("ifscCode")) user.setIfscCode(req.get("ifscCode"));
         if (req.containsKey("bankingPartner")) user.setBankingPartner(req.get("bankingPartner"));
+        if (req.containsKey("telegramChatId")) user.setTelegramChatId(req.get("telegramChatId"));
         return userRepository.save(user);
     }
 

@@ -27,10 +27,17 @@
         <button type="button" (click)="activeHub.set('TRACK')"
           [class]="activeHub() === 'TRACK' ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white'"
           class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer">Track Payments</button>
+        <button type="button" (click)="activeHub.set('AUTOPAY')"
+          [class]="activeHub() === 'AUTOPAY' ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white'"
+          class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+          <span>Auto-Pay Vault</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-indigo-500/20 text-indigo-600 dark:bg-white/20 dark:text-white">{{ activeRulesCount() }}</span>
+        </button>
       </nav>
 
       <!-- Right Actions: Notifications & Profile -->
       <div class="flex items-center gap-3 relative">
+        <!-- Notifications Bell -->
         <!-- Notifications Bell -->
         <button
           type="button"
@@ -38,159 +45,71 @@
           aria-label="Notifications"
           class="group relative p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-300 shadow-sm transition-all duration-200 cursor-pointer"
         >
-          <svg class="w-5 h-5 transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
           </svg>
-          @if (alertBills().length > 0) {
-            <span class="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 px-1 items-center justify-center">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-              <span class="relative inline-flex items-center justify-center rounded-full h-5 min-w-5 px-1.5 bg-rose-600 text-white text-xs font-extrabold shadow-sm ring-2 ring-white dark:ring-slate-900">
-                {{ alertBills().length }}
-              </span>
-            </span>
+          @if (0 > 0) {
+            <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">{{ 0 }}</span>
           }
         </button>
-
-        <!-- Notifications Dropdown -->
-        @if (showNotifications()) {
-          <div class="absolute right-0 top-14 w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 z-50">
-            <div class="flex justify-between items-center pb-3 mb-3 border-b border-slate-100 dark:border-slate-700">
-              <span class="text-sm font-extrabold text-slate-900 dark:text-white">Bill Alerts &amp; Reminders</span>
-              <button type="button" (click)="showNotifications.set(false)" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
-            </div>
-            @if (alertBills().length === 0) {
-              <p class="text-sm text-slate-600 dark:text-slate-300 py-6 text-center">All bills are up to date!</p>
-            } @else {
-              <div class="space-y-2.5 max-h-72 overflow-y-auto">
-                @for (b of alertBills(); track b.id) {
-                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between items-center">
-                    <div>
-                      <p class="text-sm font-bold text-slate-900 dark:text-white">{{ b.billerName }}</p>
-                      <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Due: {{ b.dueDate }} • ₹{{ b.amountDue | number:'1.2-2' }}</p>
-                    </div>
-                    <span [class]="b.status === 'OVERDUE' ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'"
-                      class="px-2.5 py-1 rounded-full text-xs font-bold">
-                      {{ b.status }}
-                    </span>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
 
         <!-- Profile Button -->
         <button
           type="button"
-          (click)="openProfile()"
-          class="group h-11 inline-flex items-center gap-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-sm font-bold text-slate-800 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-300 shadow-sm transition-all duration-200 cursor-pointer"
+          (click)="showProfileModal.set(!showProfileModal()); showNotifications.set(false)"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-bold shadow-sm transition cursor-pointer flex items-center gap-2"
         >
-          <svg class="w-4 h-4 text-slate-600 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M20 21a8 8 0 0 0-16 0"></path>
-          </svg>
-          <span class="hidden sm:inline">Profile</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Profile</span>
         </button>
 
-        <!-- Logout Button -->
+        <!-- Logout -->
         <button
           type="button"
           (click)="logout()"
-          class="group h-11 inline-flex items-center gap-2 px-4 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-600 dark:hover:bg-rose-600 text-sm font-bold text-rose-700 dark:text-rose-300 hover:text-white dark:hover:text-white shadow-sm transition-all duration-200 cursor-pointer"
+          class="px-4 py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-sm font-bold transition cursor-pointer"
         >
-          <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-          <span>Logout</span>
+          Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast Feedback Banner -->
-  @if (toastMsg()) {
-    <div class="max-w-[1440px] mx-auto px-6 pt-5">
-      <div class="p-4 rounded-2xl bg-emerald-600 dark:bg-emerald-500/20 border border-emerald-500/50 text-white dark:text-emerald-200 text-sm font-bold shadow-lg flex justify-between items-center backdrop-blur-md">
-        <span class="inline-flex items-center gap-2.5">
-          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-          <span>{{ toastMsg() }}</span>
-        </span>
-        <button type="button" (click)="toastMsg.set('')" class="p-1 rounded-lg opacity-80 hover:opacity-100 cursor-pointer">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  }
-
-  <main class="max-w-[1440px] mx-auto px-6 py-8 space-y-8">
-    <!-- KPI SUMMARY STRIP -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm transition-colors">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- TOP KPI SUMMARY CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Total Upcoming Due</p>
-          <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-              <line x1="2" y1="10" x2="22" y2="10"></line>
-            </svg>
-          </span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">TOTAL UPCOMING DUE</span>
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
         </div>
         <p class="text-3xl font-black text-slate-900 dark:text-white mt-3">₹{{ totalDue() | number:'1.2-2' }}</p>
-        <p class="text-sm text-indigo-600 dark:text-indigo-300 font-bold mt-1.5">{{ pendingCount() }} active bills</p>
+        <p class="text-sm text-indigo-600 dark:text-indigo-400 font-semibold mt-1.5">{{ pendingCount() }} unpaid bills</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm transition-colors">
+      <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Overdue Alerts</p>
-          <span class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-          </span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">OVERDUE ALERTS</span>
+          <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 font-bold">!</div>
         </div>
-        <p class="text-3xl font-black text-rose-600 dark:text-rose-300 mt-3">{{ overdueCount() }}</p>
+        <p class="text-3xl font-black text-rose-600 dark:text-rose-400 mt-3">{{ 0 }}</p>
         <p class="text-sm text-slate-600 dark:text-slate-300 font-medium mt-1.5">Requires immediate action</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm transition-colors">
+      <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Scheduled Payments</p>
-          <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-          </span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">SCHEDULED PAYMENTS</span>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
         </div>
-        <p class="text-3xl font-black text-amber-600 dark:text-amber-300 mt-3">{{ activeSchedulesCount() }}</p>
+        <p class="text-3xl font-black text-amber-500 dark:text-amber-400 mt-3">{{ autoPayRules().length }}</p>
         <p class="text-sm text-slate-600 dark:text-slate-300 font-medium mt-1.5">Auto-scheduled instructions</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm transition-colors">
+      <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Total Paid Volume</p>
-          <span class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v20"></path>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
-          </span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">TOTAL PAID VOLUME</span>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <span class="text-lg font-black leading-none">₹</span>
+          </div>
         </div>
         <p class="text-3xl font-black text-emerald-600 dark:text-emerald-300 mt-3">₹{{ totalPaid() | number:'1.2-2' }}</p>
         <p class="text-sm text-slate-600 dark:text-slate-300 font-medium mt-1.5">{{ payments().length }} verified receipts</p>
@@ -201,6 +120,98 @@
     <!-- VIEW 0: HOME HUB (3 Core Modules)                         -->
     <!-- ========================================================= -->
     @if (activeHub() === 'HOME') {
+      <!-- EXECUTIVE SPEND ANALYTICS & AI BILL HEALTH SCORE -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+        <div class="xl:col-span-8 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Executive Spend Analytics</span>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">6-Month Cashflow &amp; Bill Outflow</h2>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-300"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Inflow</span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Bill Spend</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-6 gap-3 h-44 items-end pt-4 px-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/60">
+            @for (m of cashflowData().months; track m; let i = $index) {
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-28">
+                  <div class="w-3 sm:w-4 rounded-t-md bg-indigo-500 transition-all" [style.height.%]="(cashflowData().income[i] / 180000) * 100" title="Inflow: ₹{{ cashflowData().income[i] }}"></div>
+                  <div class="w-3 sm:w-4 rounded-t-md bg-emerald-500 transition-all" [style.height.%]="(cashflowData().expenses[i] / 180000) * 100" title="Bills: ₹{{ cashflowData().expenses[i] }}"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">{{ m }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/30 rounded-3xl p-6 shadow-lg flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">BFSI Bill Health Score</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">EXCELLENT</span>
+          </div>
+          <div class="flex items-center gap-5">
+            <div class="w-24 h-24 rounded-full border-8 border-emerald-400 flex flex-col items-center justify-center shrink-0">
+              <span class="text-3xl font-black text-white">{{ billHealthScore() }}</span>
+              <span class="text-[10px] font-bold text-slate-300">/ 100</span>
+            </div>
+            <div class="space-y-2">
+              <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/10">
+                <span class="block text-[10px] font-bold uppercase text-indigo-200">Zero Late-Fee Streak</span>
+                <span class="text-base font-extrabold text-emerald-300">⚡ {{ zeroLateFeeStreak() }} Months</span>
+              </div>
+              <p class="text-xs text-slate-300">Auto-Pay mandates &amp; timely clearances keep your credit readiness at peak.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+       & AI BILL HEALTH SCORE -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+        <div class="xl:col-span-8 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Executive Spend Analytics</span>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">6-Month Cashflow &amp; Bill Outflow</h2>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-300"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Inflow</span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Bill Spend</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-6 gap-3 h-44 items-end pt-4 px-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/60">
+            @for (m of cashflowData().months; track m; let i = $index) {
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-28">
+                  <div class="w-3 sm:w-4 rounded-t-md bg-indigo-500 transition-all" [style.height.%]="(cashflowData().income[i] / 180000) * 100" title="Inflow: ₹{{ cashflowData().income[i] }}"></div>
+                  <div class="w-3 sm:w-4 rounded-t-md bg-emerald-500 transition-all" [style.height.%]="(cashflowData().expenses[i] / 180000) * 100" title="Bills: ₹{{ cashflowData().expenses[i] }}"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">{{ m }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/30 rounded-3xl p-6 shadow-lg flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">AI Bill Health Score</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">EXCELLENT</span>
+          </div>
+          <div class="flex items-center gap-5">
+            <div class="w-24 h-24 rounded-full border-8 border-emerald-400 flex flex-col items-center justify-center shrink-0">
+              <span class="text-3xl font-black text-white">{{ billHealthScore() }}</span>
+              <span class="text-[10px] font-bold text-slate-300">/ 100</span>
+            </div>
+            <div class="space-y-2">
+              <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/10">
+                <span class="block text-[10px] font-bold uppercase text-indigo-200">Zero Late-Fee Streak</span>
+                <span class="text-base font-extrabold text-emerald-300">⚡ {{ zeroLateFeeStreak() }} Months</span>
+              </div>
+              <p class="text-xs text-slate-300">Auto-Pay mandates &amp; timely clearances keep your credit readiness at peak.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-7 pt-2">
         <!-- Module 1: Schedule Payment -->
         <div (click)="activeHub.set('SCHEDULE')"
@@ -281,6 +292,42 @@
     <!-- VIEW 1: MANAGE BILLS                                      -->
     <!-- ========================================================= -->
     @if (activeHub() === 'MANAGE') {
+      <!-- SMART BILL OCR INVOICE DROPZONE -->
+      <div class="mb-6 bg-white dark:bg-slate-900/90 border-2 border-dashed rounded-3xl p-5 transition cursor-pointer"
+        [class]="ocrDropzoneActive() ? 'border-indigo-500 bg-indigo-500/10' : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'"
+        (dragover)="$event.preventDefault(); ocrDropzoneActive.set(true)"
+        (dragleave)="$event.preventDefault(); ocrDropzoneActive.set(false)"
+        (drop)="$event.preventDefault(); processOcrScan($event.dataTransfer?.files?.[0])"
+        (click)="processOcrScan()">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-black text-xl">📄</div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Smart Bill OCR Invoice Dropzone</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Drag &amp; drop any PDF/Image bill or click to auto-extract Biller Name, Amount &amp; Due Date.</p>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm">Scan Sample Invoice</span>
+        </div>
+      </div>
+      <!-- SMART BILL OCR INVOICE DROPZONE -->
+      <div class="mb-6 bg-white dark:bg-slate-900/90 border-2 border-dashed rounded-3xl p-5 transition cursor-pointer"
+        [class]="ocrDropzoneActive() ? 'border-indigo-500 bg-indigo-500/10' : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500'"
+        (dragover)="$event.preventDefault(); ocrDropzoneActive.set(true)"
+        (dragleave)="$event.preventDefault(); ocrDropzoneActive.set(false)"
+        (drop)="$event.preventDefault(); processOcrScan($event.dataTransfer?.files?.[0])"
+        (click)="processOcrScan()">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-black text-xl">📄</div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Smart Bill OCR Invoice Dropzone</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Drag &amp; drop any PDF/Image bill or click to auto-extract Biller Name, Amount &amp; Due Date.</p>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm">Scan Sample Invoice</span>
+        </div>
+      </div>
       <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-8 space-y-6 transition-colors">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 pb-5">
           <div>
@@ -553,6 +600,60 @@
     <!-- VIEW 2: SCHEDULE PAYMENT                                  -->
     <!-- ========================================================= -->
     @if (activeHub() === 'SCHEDULE') {
+      <!-- INTERACTIVE MONTHLY BILL CALENDAR -->
+      <div class="mb-6 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Visual Due-Date Planner</span>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Monthly Bill Calendar — {{ calendarMonthLabel() }}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">← Prev</button>
+            <button type="button" (click)="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">Next →</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-2">
+          @for (cell of calendarDays(); track cell.day) {
+            <button type="button" (click)="selectCalendarDate(cell.day, cell.iso)"
+              [class]="selectedCalendarDay() === cell.day ? 'border-indigo-500 bg-indigo-500/15 ring-2 ring-indigo-500/40' : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400'"
+              class="p-2.5 rounded-2xl border text-left transition min-h-[68px] flex flex-col justify-between cursor-pointer">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-200">{{ cell.day }}</span>
+              @if (cell.bills.length > 0) {
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-700 dark:text-rose-300 truncate w-full">
+                  {{ cell.bills.length }} Due
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+      <!-- INTERACTIVE MONTHLY BILL CALENDAR -->
+      <div class="mb-6 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Visual Due-Date Planner</span>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Monthly Bill Calendar — {{ calendarMonthLabel() }}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">← Prev</button>
+            <button type="button" (click)="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold cursor-pointer">Next →</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-2">
+          @for (cell of calendarDays(); track cell.day) {
+            <button type="button" (click)="selectCalendarDate(cell.day, cell.iso)"
+              [class]="selectedCalendarDay() === cell.day ? 'border-indigo-500 bg-indigo-500/15 ring-2 ring-indigo-500/40' : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 hover:border-indigo-400'"
+              class="p-2.5 rounded-2xl border text-left transition min-h-[68px] flex flex-col justify-between cursor-pointer">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-200">{{ cell.day }}</span>
+              @if (cell.bills.length > 0) {
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-700 dark:text-rose-300 truncate w-full">
+                  {{ cell.bills.length }} Due
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
         <form (ngSubmit)="submitSchedulePayment()" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700/80 p-7 space-y-5 shadow-sm">
           <div class="flex items-center gap-3.5">
@@ -693,6 +794,92 @@
     <!-- VIEW 3: TRACK PAYMENTS                                    -->
     <!-- ========================================================= -->
     @if (activeHub() === 'TRACK') {
+      <!-- SUBSCRIPTION DETECTIVE & VERIFIED BFSI RECEIPT VAULT -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+        <div class="xl:col-span-7 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🔍 Subscription Detective</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Active recurring mandates &amp; optimization opportunities</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              Save ₹{{ subscriptionSavingsPotential() }}/mo
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (sub of subscriptionList(); track sub.id) {
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ sub.name }}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ sub.tag }} • {{ sub.frequency }}</p>
+                </div>
+                <span class="text-sm font-black text-indigo-600 dark:text-indigo-300">₹{{ sub.amount }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">RBI &amp; GST Compliant</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Verified BFSI Digital Receipts</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Preview or export digitally stamped UTR receipts for your verified transactions.</p>
+          </div>
+          @if (payments().length > 0) {
+            <button type="button" (click)="selectedReceipt.set(payments()[0])"
+              class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+              Preview Latest Digital Receipt ({{ payments()[0].transactionRef }})
+            </button>
+          } @else {
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pay any bill to generate an instant UTR-stamped BFSI receipt.
+            </div>
+          }
+        </div>
+      </div>
+      <!-- SUBSCRIPTION DETECTIVE & VERIFIED BFSI RECEIPT VAULT -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+        <div class="xl:col-span-7 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🔍 Subscription Detective</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Active recurring mandates &amp; optimization opportunities</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              Save ₹{{ subscriptionSavingsPotential() }}/mo
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (sub of subscriptionList(); track sub.id) {
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ sub.name }}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ sub.tag }} • {{ sub.frequency }}</p>
+                </div>
+                <span class="text-sm font-black text-indigo-600 dark:text-indigo-300">₹{{ sub.amount }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">RBI &amp; GST Compliant</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Verified BFSI Digital Receipts</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Click any completed payment below to preview or export a digitally stamped UTR receipt.</p>
+          </div>
+          @if (payments().length > 0) {
+            <button type="button" (click)="selectedReceipt.set(payments()[0])"
+              class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+              Preview Latest Digital Receipt ({{ payments()[0].transactionRef }})
+            </button>
+          } @else {
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Pay any bill to generate an instant UTR-stamped BFSI receipt.
+            </div>
+          }
+        </div>
+      </div>
       <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700 pb-5">
           <div class="flex items-center gap-3.5">
@@ -859,7 +1046,359 @@
         }
       </div>
     }
+
+    <!-- HUB 5: SMART AUTO-PAY RULES MANAGER & LINKED BANK VAULT -->
+    @if (activeHub() === 'AUTOPAY') {
+      <section class="space-y-6">
+        <!-- Top Header Banner -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">NACH &amp; UPI AutoPay Engine</span>
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">● {{ activeRulesCount() }} Mandates Armed</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1.5">Auto-Pay Rules Manager</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Configure per-biller spending caps, toggle automated debits, and manage linked bank vaults.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Monthly Auto-Debit Cap</span>
+              <span class="text-lg font-extrabold text-slate-900 dark:text-white">₹{{ monthlyAutoPayExposure() | number:'1.0-0' }}</span>
+            </div>
+            <button type="button" (click)="showNewRuleModal.set(true)"
+              class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+              + Create New Rule
+            </button>
+          </div>
+        </div>
+
+        <!-- Main 12-Col Grid: Left Rules + Timeline (8 cols) | Right Linked Bank Vault (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- LEFT COLUMN: Rules Manager + Execution Timeline -->
+          <div class="xl:col-span-8 space-y-6">
+            <!-- Rules Container Card -->
+            <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+              <!-- Filter & Search Toolbar -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Smart Mandate Rules</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{{ filteredAutoPayRules().length }}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" [ngModel]="autoPaySearch()" (ngModelChange)="autoPaySearch.set($event)"
+                    placeholder="Search biller or category..."
+                    class="px-3.5 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+                  <div class="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                    <button type="button" (click)="autoPayStatusFilter.set('ALL')"
+                      [class]="autoPayStatusFilter() === 'ALL' ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'"
+                      class="px-2.5 py-1 rounded-lg transition cursor-pointer">All</button>
+                    <button type="button" (click)="autoPayStatusFilter.set('ACTIVE')"
+                      [class]="autoPayStatusFilter() === 'ACTIVE' ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'"
+                      class="px-2.5 py-1 rounded-lg transition cursor-pointer">Active</button>
+                    <button type="button" (click)="autoPayStatusFilter.set('PAUSED')"
+                      [class]="autoPayStatusFilter() === 'PAUSED' ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'"
+                      class="px-2.5 py-1 rounded-lg transition cursor-pointer">Paused</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rules Rows -->
+              <div class="space-y-3.5">
+                @for (rule of filteredAutoPayRules(); track rule.id) {
+                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/75 border border-slate-200 dark:border-slate-700/80 hover:border-indigo-500/50 transition space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <!-- Biller Info -->
+                      <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-extrabold text-sm">
+                          {{ rule.billerName.slice(0, 2).toUpperCase() }}
+                        </div>
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">{{ rule.billerName }}</h3>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300">{{ rule.trend }}</span>
+                          </div>
+                          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Next auto-debit: <strong class="text-slate-800 dark:text-slate-200">{{ rule.nextPaymentDate }}</strong> • Est. ₹{{ rule.expectedAmount | number:'1.0-0' }}</p>
+                        </div>
+                      </div>
+
+                      <!-- Toggle Switch & Status Pill -->
+                      <div class="flex items-center gap-3 self-end md:self-center">
+                        <span [class]="rule.active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'"
+                          class="px-3 py-1 rounded-full text-xs font-extrabold border">
+                          {{ rule.active ? 'Active' : 'Paused' }}
+                        </span>
+                        <button type="button" (click)="toggleAutoPayRule(rule.id)"
+                          [attr.aria-label]='"Toggle " + rule.billerName'
+                          [class]="rule.active ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'"
+                          class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer">
+                          <span [class]="rule.active ? 'translate-x-6' : 'translate-x-1'"
+                            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform"></span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Spending Cap Slider -->
+                    <div class="pt-1">
+                      <div class="flex justify-between items-center text-xs mb-1.5">
+                        <span class="font-bold text-slate-600 dark:text-slate-300">Auto-Debit Safety Ceiling</span>
+                        <span class="font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                          ₹{{ rule.expectedAmount | number:'1.0-0' }} / ₹{{ rule.maxCap | number:'1.0-0' }} max
+                        </span>
+                      </div>
+                      <input type="range" [min]="rule.minCap" [max]="rule.ceilingLimit" step="100"
+                        [ngModel]="rule.maxCap" (ngModelChange)="updateRuleCap(rule.id, $event)"
+                        class="w-full accent-indigo-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+                      <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">
+                        <span>Min ₹{{ rule.minCap | number:'1.0-0' }}</span>
+                        @if (rule.expectedAmount > rule.maxCap) {
+                          <span class="text-rose-600 dark:text-rose-400 font-bold">⚠ Bill exceeds cap — Auto-Pay will hold for approval</span>
+                        } @else {
+                          <span class="text-emerald-600 dark:text-emerald-400">✓ Within safe auto-debit threshold</span>
+                        }
+                        <span>Ceiling ₹{{ rule.ceilingLimit | number:'1.0-0' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Automated Execution Timeline -->
+            <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Automated Execution Timeline</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400">Real-time mandate trigger sequence across active rules &amp; scheduled bills</p>
+                </div>
+                <button type="button" (click)="handleRunDueSchedules()"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-extrabold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                  Run Due Mandates Now
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 relative">
+                @for (rule of autoPayRules(); track rule.id; let idx = $index) {
+                  <div class="p-4 rounded-2xl border transition relative"
+                    [class]="rule.active ? 'bg-indigo-500/5 border-indigo-500/30' : 'bg-slate-100/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 opacity-75'">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold"
+                        [class]="idx === 0 ? 'bg-emerald-500 text-white' : (rule.active ? 'bg-indigo-600 text-white' : 'bg-slate-400 text-white')">
+                        {{ idx === 0 ? '✓' : idx + 1 }}
+                      </span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                        [class]="idx === 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : (rule.active ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-slate-500/15 text-slate-600 dark:text-slate-400')">
+                        {{ idx === 0 ? 'Executed' : (rule.active ? 'Armed' : 'Paused') }}
+                      </span>
+                    </div>
+                    <p class="font-extrabold text-sm text-slate-900 dark:text-white truncate">{{ rule.billerName }}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{{ rule.nextPaymentDate }}</p>
+                    <p class="text-sm font-extrabold text-indigo-600 dark:text-indigo-300 mt-2">₹{{ rule.expectedAmount | number:'1.0-0' }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Linked Bank Account Cards Vault -->
+          <div class="xl:col-span-4 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Linked Bank Vault</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-400">Select primary auto-debit account</p>
+              </div>
+              <button type="button" (click)="showAddBankModal.set(true)"
+                class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-600 text-indigo-700 dark:text-indigo-300 hover:text-white text-xs font-extrabold transition cursor-pointer">
+                + Link Bank
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              @for (bank of linkedBanks(); track bank.id) {
+                <div (click)="selectLinkedBank(bank.id)"
+                  [class]="selectedBankId() === bank.id ? 'ring-2 ring-indigo-400 scale-[1.01]' : 'opacity-90 hover:opacity-100'"
+                  class="p-5 rounded-2xl bg-gradient-to-br {{ bank.gradient }} text-white shadow-lg cursor-pointer transition-all space-y-4">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-white/75">{{ bank.type }}</span>
+                      <h3 class="text-base font-extrabold mt-0.5">{{ bank.bankName }}</h3>
+                    </div>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black"
+                      [class]="selectedBankId() === bank.id ? 'bg-emerald-400 text-slate-950' : 'bg-white/20 text-white'">
+                      {{ selectedBankId() === bank.id ? '✓' : '•' }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-end justify-between pt-2 border-t border-white/15">
+                    <div>
+                      <span class="block text-[11px] text-white/70">Account / UPI</span>
+                      <span class="font-mono text-sm font-bold tracking-wider">•••• {{ bank.last4 }}</span>
+                      <span class="block text-[11px] text-white/75 mt-0.5">{{ bank.upiId }}</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="block text-[11px] text-white/70">Available Limit</span>
+                      <span class="text-lg font-extrabold">₹{{ bank.balance | number:'1.0-0' }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              <p class="font-extrabold text-slate-900 dark:text-white">🔒 RBI e-Mandate Protected</p>
+              <p>Pre-debit SMS &amp; email alert sent 24 hours before any auto-execution above ₹5,000.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
   </main>
+
+
+  <!-- MODAL 4: CREATE NEW AUTO-PAY RULE -->
+  @if (showNewRuleModal()) {
+    <div (click)="showNewRuleModal.set(false)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Create Smart Auto-Pay Rule</h3>
+          <button type="button" (click)="showNewRuleModal.set(false)" class="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Biller / Mandate Name</label>
+          <input type="text" [(ngModel)]="newRuleForm.billerName" placeholder="e.g., Airtel Fiber Postpaid"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Expected Amount (₹)</label>
+            <input type="number" [(ngModel)]="newRuleForm.expectedAmount" min="1"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Max Spending Cap (₹)</label>
+            <input type="number" [(ngModel)]="newRuleForm.maxCap" min="1"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Next Execution Date</label>
+            <input type="date" [(ngModel)]="newRuleForm.nextPaymentDate"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Funding Vault</label>
+            <select [(ngModel)]="newRuleForm.bankId"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm">
+              @for (b of linkedBanks(); track b.id) {
+                <option [value]="b.id">{{ b.bankName }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="showNewRuleModal.set(false)" class="w-1/2 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer">Cancel</button>
+          <button type="button" (click)="createAutoPayRule()" class="w-1/2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 cursor-pointer">Arm Mandate</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL 5: ADD LINKED BANK CARD -->
+  @if (showAddBankModal()) {
+    <div (click)="showAddBankModal.set(false)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Link Bank Account / UPI Vault</h3>
+          <button type="button" (click)="showAddBankModal.set(false)" class="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Bank / Institution Name</label>
+          <input type="text" [(ngModel)]="newBankForm.bankName" placeholder="e.g., SBI Wealth Savings"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Account Last 4 Digits</label>
+            <input type="text" maxlength="4" [(ngModel)]="newBankForm.last4" placeholder="9012"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Mandate Limit (₹)</label>
+            <input type="number" [(ngModel)]="newBankForm.balance"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">UPI Handle</label>
+          <input type="text" [(ngModel)]="newBankForm.upiId" placeholder="yash@oksbi"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm" />
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="showAddBankModal.set(false)" class="w-1/2 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer">Cancel</button>
+          <button type="button" (click)="addLinkedBankCard()" class="w-1/2 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 cursor-pointer">Link Account</button>
+        </div>
+      </div>
+    </div>
+  }
+
+
+  <!-- MODAL: VERIFIED BFSI DIGITAL RECEIPT -->
+  @if (selectedReceipt()) {
+    <div (click)="selectedReceipt.set(null)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">✓ Verified BFSI Digital Receipt</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $any(selectedReceipt())?.billerName || 'Verified Bill' }}</h3>
+          </div>
+          <button type="button" (click)="selectedReceipt.set(null)" class="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex justify-between items-center">
+          <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">SETTLED &amp; VERIFIED</span>
+          <span class="text-2xl font-black text-slate-900 dark:text-white">₹{{ selectedReceipt()?.amount | number:'1.2-2' }}</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">UTR / Ref ID</span><span class="font-mono font-bold text-slate-900 dark:text-white">{{ selectedReceipt()?.transactionRef }}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Payment Date</span><span class="font-bold text-slate-900 dark:text-white">{{ $any(selectedReceipt())?.paidAt || $any(selectedReceipt())?.createdAt || 'Today' }}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Mode</span><span class="font-bold text-slate-900 dark:text-white">{{ selectedReceipt()?.paymentMethod }}</span></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="selectedReceipt.set(null)" class="w-1/2 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer">Close</button>
+          <button type="button" (click)="downloadReceipt(selectedReceipt()!)" class="w-1/2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg shadow-emerald-600/25 cursor-pointer">Export PDF</button>
+        </div>
+      </div>
+    </div>
+  }
+
+
+  <!-- MODAL: VERIFIED BFSI DIGITAL RECEIPT -->
+  @if (selectedReceipt()) {
+    <div (click)="selectedReceipt.set(null)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">✓ Verified BFSI Digital Receipt</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $any(selectedReceipt())?.billerName || 'Verified Bill' }}</h3>
+          </div>
+          <button type="button" (click)="selectedReceipt.set(null)" class="text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex justify-between items-center">
+          <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">SETTLED &amp; VERIFIED</span>
+          <span class="text-2xl font-black text-slate-900 dark:text-white">₹{{ selectedReceipt()?.amount | number:'1.2-2' }}</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">UTR / Ref ID</span><span class="font-mono font-bold text-slate-900 dark:text-white">{{ selectedReceipt()?.transactionRef }}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Payment Date</span><span class="font-bold text-slate-900 dark:text-white">{{ $any(selectedReceipt())?.paidAt || $any(selectedReceipt())?.createdAt || 'Today' }}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Mode</span><span class="font-bold text-slate-900 dark:text-white">{{ selectedReceipt()?.paymentMethod }}</span></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" (click)="selectedReceipt.set(null)" class="w-1/2 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer">Close</button>
+          <button type="button" (click)="downloadReceipt(selectedReceipt()!)" class="w-1/2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg shadow-emerald-600/25 cursor-pointer">Export PDF</button>
+        </div>
+      </div>
+    </div>
+  }
 
   <!-- MODAL 1: PAY NOW -->
   @if (selectedPayBill()) {

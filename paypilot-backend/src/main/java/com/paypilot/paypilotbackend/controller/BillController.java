@@ -19,10 +19,12 @@ public class BillController {
 
     private final BillRepository billRepository;
     private final UserRepository userRepository;
+    private final com.paypilot.paypilotbackend.service.NotificationService notificationService;
 
-    public BillController(BillRepository billRepository, UserRepository userRepository) {
+    public BillController(BillRepository billRepository, UserRepository userRepository, com.paypilot.paypilotbackend.service.NotificationService notificationService) {
         this.billRepository = billRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     private User getCurrentUser(Authentication auth) {
